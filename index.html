@@ -2,7 +2,7 @@
 <html lang="bn" data-theme="light">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover, interactive-widget=resizes-content" />
   <title>আড্ডা — অচেনা চ্যাট</title>
   <meta name="description" content="লগইন ছাড়াই শুধু পুরুষ বা নারী সিলেক্ট করে অচেনা মানুষের সাথে সরাসরি রিয়েল-টাইম চ্যাট করুন।" />
   <meta name="theme-color" content="#FCFBF8" />
@@ -67,6 +67,7 @@
 
       --font-serif: 'Noto Serif Bengali', Georgia, serif;
       --font-sans: 'Noto Sans Bengali', 'Inter', system-ui, -apple-system, sans-serif;
+      --dot-color: rgba(26, 27, 32, 0.065);
     }
 
     [data-theme="dark"] {
@@ -105,6 +106,7 @@
       --error: #FFB4AB;
       --error-container: #7D1B1B;
       --on-error-container: #FFDAD6;
+      --dot-color: rgba(236, 234, 240, 0.075);
     }
 
     * {
@@ -118,7 +120,11 @@
       height: 100%;
       width: 100%;
       overflow: hidden;
+      overscroll-behavior: none;
+      touch-action: manipulation;
       background-color: var(--surface);
+      background-image: radial-gradient(var(--dot-color) 1.15px, transparent 1.15px);
+      background-size: 22px 22px;
       color: var(--on-surface);
       font-family: var(--font-sans);
       line-height: 1.55;
@@ -129,11 +135,16 @@
     .app-shell {
       display: flex;
       flex-direction: column;
+      position: fixed;
+      top: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
       height: 100dvh;
       max-width: 760px;
-      margin: 0 auto;
       background-color: var(--surface);
-      position: relative;
+      background-image: radial-gradient(var(--dot-color) 1.15px, transparent 1.15px);
+      background-size: 22px 22px;
       overflow: hidden;
     }
 
@@ -279,8 +290,8 @@
       flex-direction: column;
       opacity: 0;
       pointer-events: none;
-      transform: translateY(18px) scale(0.985);
-      transition: opacity 320ms var(--spring-fast-effects), transform 440ms var(--spring-default-spatial);
+      transform: translateY(16px) scale(0.985);
+      transition: opacity 300ms var(--spring-fast-effects), transform 420ms var(--spring-default-spatial);
     }
 
     .view.active {
@@ -402,16 +413,68 @@
     .gender-tile {
       position: relative;
       border: none;
-      border-radius: var(--radius-3xl);
-      padding: 26px 18px 22px;
+      border-radius: var(--radius-2xl);
+      padding: 18px 14px 16px;
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 14px;
+      gap: 10px;
       cursor: pointer;
       text-align: center;
       transition: transform 380ms var(--spring-fast-spatial), border-radius 380ms var(--spring-fast-spatial), background-color 220ms ease;
       overflow: hidden;
+    }
+
+    .returning-box {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+      padding: 6px 0;
+    }
+
+    .returning-box.visible {
+      display: flex;
+    }
+
+    .start-main-btn {
+      width: 100%;
+      max-width: 300px;
+      padding: 15px 28px;
+      border-radius: var(--radius-full);
+      border: none;
+      background-color: var(--primary);
+      color: var(--on-primary);
+      font-family: var(--font-sans);
+      font-size: 16px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      cursor: pointer;
+      transition: transform 320ms var(--spring-fast-spatial), border-radius 320ms var(--spring-fast-spatial), filter 180ms ease;
+    }
+
+    .start-main-btn:hover { filter: brightness(1.06); }
+    .start-main-btn:active { transform: scale(0.96); border-radius: var(--radius-lg); }
+
+    .saved-gender-link {
+      border: none;
+      background: transparent;
+      color: var(--on-surface-variant);
+      font-family: var(--font-sans);
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      padding: 4px 10px;
+      border-radius: var(--radius-full);
+      transition: background-color 160ms ease;
+    }
+
+    .saved-gender-link:hover {
+      background-color: var(--surface-container-low);
+      color: var(--on-surface);
     }
 
     .gender-tile.male {
@@ -428,8 +491,8 @@
     .gender-tile:active { transform: scale(0.95); border-radius: 44px; }
 
     .gender-avatar-shape {
-      width: 68px;
-      height: 68px;
+      width: 52px;
+      height: 52px;
       display: grid;
       place-items: center;
       transition: transform 420ms var(--spring-default-spatial), border-radius 420ms var(--spring-default-spatial);
@@ -486,7 +549,7 @@
 
     .priority-note svg { color: var(--tertiary); flex-shrink: 0; }
 
-    /* ==================== CONNECTING VIEW ==================== */
+    /* ==================== PROFESSIONAL CONNECTING VIEW ==================== */
     .connecting-view {
       justify-content: center;
       align-items: center;
@@ -495,75 +558,101 @@
       text-align: center;
     }
 
-    .morph-stage {
+    /* Refined M3 Radar Ripples + Crisp Progress Arc (No ugly blobs!) */
+    .radar-stage {
       position: relative;
-      width: 144px;
-      height: 144px;
+      width: 156px;
+      height: 156px;
       display: grid;
       place-items: center;
     }
 
-    .morph-ring {
+    .radar-wave {
       position: absolute;
-      inset: 0;
-      border-radius: 42% 58% 62% 38% / 44% 48% 52% 56%;
-      background-color: var(--primary-container);
-      animation: morphBlob 3.6s ease-in-out infinite, slowSpin 10s linear infinite;
+      width: 76px;
+      height: 76px;
+      border-radius: 50%;
+      border: 1.5px solid var(--primary);
+      opacity: 0;
+      animation: radarExpand 2.4s cubic-bezier(0.2, 0.6, 0.3, 1) infinite;
     }
 
-    .morph-ring-2 {
-      position: absolute;
-      inset: 14px;
-      border-radius: 58% 42% 38% 62% / 56% 52% 48% 44%;
-      background-color: var(--secondary-container);
-      opacity: 0.78;
-      animation: morphBlob 2.9s ease-in-out infinite reverse, slowSpin 8s linear infinite reverse;
+    .radar-stage.female-self .radar-wave {
+      border-color: var(--secondary);
     }
 
-    .morph-core {
+    .radar-wave.w2 { animation-delay: 0.8s; }
+    .radar-wave.w3 { animation-delay: 1.6s; }
+
+    @keyframes radarExpand {
+      0% { transform: scale(1); opacity: 0.48; }
+      100% { transform: scale(2.05); opacity: 0; }
+    }
+
+    .arc-spinner {
+      position: absolute;
+      width: 92px;
+      height: 92px;
+      animation: spinArc 1.5s linear infinite;
+    }
+
+    .arc-spinner circle {
+      fill: none;
+      stroke-width: 3;
+      stroke-linecap: round;
+    }
+
+    .arc-track {
+      stroke: var(--surface-container-highest);
+    }
+
+    .arc-fill {
+      stroke: var(--primary);
+      stroke-dasharray: 68 200;
+      animation: dashArc 1.5s ease-in-out infinite;
+    }
+
+    .radar-stage.female-self .arc-fill {
+      stroke: var(--secondary);
+    }
+
+    @keyframes spinArc {
+      100% { transform: rotate(360deg); }
+    }
+
+    @keyframes dashArc {
+      0% { stroke-dasharray: 24 200; stroke-dashoffset: 0; }
+      50% { stroke-dasharray: 96 200; stroke-dashoffset: -36; }
+      100% { stroke-dasharray: 24 200; stroke-dashoffset: -124; }
+    }
+
+    .radar-core {
       position: relative;
-      width: 74px;
-      height: 74px;
-      border-radius: 26px;
-      background-color: var(--primary);
-      color: var(--on-primary);
+      width: 70px;
+      height: 70px;
+      border-radius: 50%;
+      background-color: var(--primary-container);
+      color: var(--on-primary-container);
       display: grid;
       place-items: center;
       z-index: 2;
-      animation: coreBreathe 1.8s var(--spring-default-spatial) infinite;
     }
 
-    .morph-core.female-self {
-      background-color: var(--secondary);
-      color: var(--on-secondary);
-    }
-
-    @keyframes morphBlob {
-      0%, 100% { border-radius: 42% 58% 62% 38% / 44% 48% 52% 56%; }
-      33% { border-radius: 64% 36% 44% 56% / 58% 64% 36% 42%; }
-      66% { border-radius: 38% 62% 54% 46% / 36% 44% 56% 64%; }
-    }
-
-    @keyframes slowSpin {
-      from { transform: rotate(0deg); }
-      to { transform: rotate(360deg); }
-    }
-
-    @keyframes coreBreathe {
-      0%, 100% { transform: scale(1); border-radius: 24px; }
-      50% { transform: scale(1.09); border-radius: 999px; }
+    .radar-stage.female-self .radar-core {
+      background-color: var(--secondary-container);
+      color: var(--on-secondary-container);
     }
 
     .connecting-text-wrap {
       display: flex;
       flex-direction: column;
       gap: 6px;
-      max-width: 380px;
+      max-width: 360px;
     }
 
     .connecting-title {
       font-family: var(--font-serif);
-      font-size: 24px;
+      font-size: 23px;
       font-weight: 700;
       color: var(--on-surface);
     }
@@ -644,7 +733,7 @@
     .btn-primary:active { transform: scale(0.95); border-radius: var(--radius-md); }
 
     /* ==================== CHAT VIEW ==================== */
-    .chat-view { background-color: var(--surface); }
+    .chat-view { background-color: transparent; }
 
     .partner-bar {
       display: flex;
@@ -776,7 +865,10 @@
 
     .messages-scroll {
       flex: 1;
+      min-height: 0;
       overflow-y: auto;
+      overscroll-behavior-y: contain;
+      -webkit-overflow-scrolling: touch;
       padding: 12px 16px 14px;
       display: flex;
       flex-direction: column;
@@ -995,7 +1087,7 @@
     }
 
     .composer-wrap {
-      padding: 6px 14px 14px;
+      padding: 6px 14px calc(10px + env(safe-area-inset-bottom, 0px));
       background-color: var(--surface);
       flex-shrink: 0;
       position: relative;
@@ -1069,7 +1161,7 @@
       background: transparent;
       color: var(--on-surface);
       font-family: var(--font-sans);
-      font-size: 15px;
+      font-size: 16px;
       line-height: 1.45;
       padding: 9px 4px;
       resize: none;
@@ -1123,7 +1215,7 @@
       display: flex;
       flex-direction: column;
       gap: 14px;
-      max-height: 80dvh;
+      max-height: 82dvh;
       overflow-y: auto;
     }
 
@@ -1168,6 +1260,39 @@
 
     .seg-title { font-size: 14px; font-weight: 600; color: var(--on-surface); }
     .seg-desc { font-size: 12px; color: var(--on-surface-variant); margin-top: 2px; line-height: 1.5; }
+
+    /* Segmented Gender Switcher inside Settings */
+    .gender-switch-group {
+      display: inline-flex;
+      gap: 4px;
+      padding: 3px;
+      border-radius: var(--radius-full);
+      background-color: var(--surface-container-high);
+      flex-shrink: 0;
+    }
+
+    .g-pill-btn {
+      padding: 6px 14px;
+      border-radius: var(--radius-full);
+      border: none;
+      background: transparent;
+      color: var(--on-surface-variant);
+      font-family: var(--font-sans);
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 220ms var(--spring-fast-spatial);
+    }
+
+    .g-pill-btn.active-male {
+      background-color: var(--primary);
+      color: var(--on-primary);
+    }
+
+    .g-pill-btn.active-female {
+      background-color: var(--secondary);
+      color: var(--on-secondary);
+    }
 
     .m3-switch {
       width: 50px;
@@ -1232,7 +1357,7 @@
   <div class="app-shell">
     <header class="top-bar">
       <div class="brand-group">
-        <div class="brand-mark" id="brandHomeBtn" title="হোমে ফিরুন">
+        <div class="brand-mark" id="brandHomeBtn" title="নতুন চ্যাট শুরু করুন">
           <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
             <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/>
           </svg>
@@ -1259,7 +1384,7 @@
     </header>
 
     <main class="views-stage">
-      <!-- 1. LOBBY VIEW -->
+      <!-- 1. FIRST-TIME GENDER LOBBY VIEW -->
       <section class="view lobby-view active" id="lobbyView">
         <div class="lobby-inner">
           <div class="hero-block">
@@ -1268,7 +1393,7 @@
               <span>লগইন ছাড়াই অটো কানেক্ট</span>
             </div>
             <h1 class="hero-title">এক ট্যাপেই শুরু হোক <span>অচেনা গল্প</span></h1>
-            <p class="hero-desc">শুধু আপনার জেন্ডার সিলেক্ট করুন—অনলাইনে থাকা অচেনা কারো সাথে অটোমেটিক রিয়েল-টাইম চ্যাট শুরু হয়ে যাবে। কোনো চ্যাট হিস্ট্রি সেভ হয় না।</p>
+            <p class="hero-desc">শুধু প্রথমবার আপনার জেন্ডার সিলেক্ট করুন—এরপর প্রতিবার ঢুকলেই অটোমেটিক চ্যাট শুরু হবে। চাইলে পরে সেটিংস থেকে বদলাতে পারবেন।</p>
           </div>
 
           <div class="live-strip">
@@ -1286,8 +1411,16 @@
             </div>
           </div>
 
-          <div class="gender-section">
-            <div class="gender-prompt">আপনি কে? সিলেক্ট করলেই অটো কানেক্ট হবে</div>
+          <div class="returning-box" id="returningStartBox">
+            <button class="start-main-btn" id="startChatMainBtn" type="button">
+              <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+              <span>চ্যাট শুরু করুন</span>
+            </button>
+            <button class="saved-gender-link" id="savedGenderLinkBtn" type="button">আপনার পরিচয়: পুরুষ • সেটিংস থেকে বদলান</button>
+          </div>
+
+          <div class="gender-section" id="genderSection">
+            <div class="gender-prompt">প্রথমবার আপনার পরিচয় দিন</div>
             <div class="gender-grid">
               <button class="gender-tile male" id="selectMaleBtn" type="button">
                 <div class="gender-avatar-shape">
@@ -1319,22 +1452,24 @@
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
               <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
             </svg>
-            <span>স্মার্ট ম্যাচিং: পুরুষ ও নারীর মধ্যে আগে ম্যাচ হবে • ব্যক্তিগত ও সুরক্ষিত</span>
+            <span>স্মার্ট ম্যাচিং: পুরুষ ও নারীর মধ্যে আগে ম্যাচ হবে, না থাকলে যেকোনো ফ্রি সঙ্গীর সাথে</span>
           </div>
         </div>
       </section>
 
-      <!-- 2. CONNECTING VIEW -->
+      <!-- 2. PROFESSIONAL CONNECTING VIEW -->
       <section class="view connecting-view" id="connectingView">
-        <div class="morph-stage">
-          <div class="morph-ring"></div>
-          <div class="morph-ring-2"></div>
-          <div class="morph-core" id="connectingCore">
-            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
-              <circle cx="9" cy="7" r="4"/>
-              <path d="M23 21v-2a4 4 0 0 0-3-3.87"/>
-              <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+        <div class="radar-stage" id="radarStage">
+          <div class="radar-wave"></div>
+          <div class="radar-wave w2"></div>
+          <div class="radar-wave w3"></div>
+          <svg class="arc-spinner" viewBox="0 0 92 92">
+            <circle class="arc-track" cx="46" cy="46" r="42" />
+            <circle class="arc-fill" cx="46" cy="46" r="42" />
+          </svg>
+          <div class="radar-core">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/>
             </svg>
           </div>
         </div>
@@ -1352,7 +1487,7 @@
 
         <button class="btn-tonal" id="cancelSearchBtn" type="button">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
-          <span>বাতিল করুন</span>
+          <span>থামুন</span>
         </button>
       </section>
 
@@ -1387,10 +1522,12 @@
         <div class="messages-scroll" id="messagesList"></div>
 
         <div class="icebreakers" id="icebreakersRow">
-          <button class="ice-chip" type="button" data-msg="হাই! কেমন আছো?">হাই! কেমন আছো?</button>
+          <button class="ice-chip" type="button" data-msg="হাই! কেমন আছো? 😊">হাই! কেমন আছো?</button>
           <button class="ice-chip" type="button" data-msg="কোথা থেকে বলছো?">কোথা থেকে বলছো?</button>
-          <button class="ice-chip" type="button" data-msg="আজকের দিনটা কেমন কাটছে?">আজকের দিনটা কেমন কাটছে?</button>
-          <button class="ice-chip" type="button" data-msg="ফ্রি সময়ে কী করতে ভালো লাগে?">ফ্রি সময়ে কী করতে ভালো লাগে?</button>
+          <button class="ice-chip" type="button" data-msg="কী করছো এখন?">কী করছো এখন?</button>
+          <button class="ice-chip" type="button" data-msg="আজকের দিনটা কেমন কাটছে?">দিনটা কেমন কাটছে?</button>
+          <button class="ice-chip" type="button" data-msg="ফ্রি সময়ে কী করতে ভালো লাগে?">ফ্রি সময়ে কী করো?</button>
+          <button class="ice-chip" type="button" data-msg="চলো একটু গল্প করি ✨">একটু গল্প করি?</button>
         </div>
 
         <div class="disconnected-panel" id="disconnectedPanel">
@@ -1400,7 +1537,6 @@
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
               <span>নতুন সঙ্গী খুঁজুন</span>
             </button>
-            <button class="btn-tonal" id="changeGenderBtn" type="button">জেন্ডার বদলান</button>
           </div>
         </div>
 
@@ -1441,7 +1577,7 @@
     </main>
   </div>
 
-  <!-- Clean Public User Settings Sheet -->
+  <!-- Clean Public User Settings Sheet (Includes Gender Switcher!) -->
   <div class="scrim" id="settingsScrim">
     <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
       <div class="sheet-handle"></div>
@@ -1453,6 +1589,17 @@
       </div>
 
       <div class="segmented-list">
+        <div class="seg-item">
+          <div>
+            <div class="seg-title">আপনার জেন্ডার</div>
+            <div class="seg-desc">যেকোনো সময় এখান থেকে বদলাতে পারবেন</div>
+          </div>
+          <div class="gender-switch-group">
+            <button class="g-pill-btn" id="setMaleBtn" type="button">পুরুষ</button>
+            <button class="g-pill-btn" id="setFemaleBtn" type="button">নারী</button>
+          </div>
+        </div>
+
         <div class="seg-item">
           <div>
             <div class="seg-title">বর্তমানে অনলাইন</div>
@@ -1486,12 +1633,7 @@
     (function () {
       'use strict';
 
-      /* ============================================================================
-         OWNER CONFIG (পাবলিক ইউজাররা এটা দেখবে না):
-         শুধু নিচের লাইনে আপনার ফ্রি Firebase Realtime Database URL বসিয়ে GitHub-এ সেভ করুন।
-         উদাহরণ: const FIREBASE_DB_URL = 'https://adda-chat-default-rtdb.asia-southeast1.firebasedatabase.app';
-         WebRTC P2P চালু থাকায় ম্যাচ হওয়ার পর চ্যাট মেসেজে Firebase-এর ০ বাইট খরচ হবে!
-      ============================================================================ */
+      /* Live Firebase Realtime Database URL */
       const FIREBASE_DB_URL = 'https://adda-chat-9e733-default-rtdb.asia-southeast1.firebasedatabase.app';
 
       const RTC_CONFIG = {
@@ -1573,7 +1715,7 @@
       }
 
       const PEER_ID = 'p' + Math.random().toString(36).slice(2, 8) + Date.now().toString(36).slice(-4);
-      const CHANNEL_NAME = 'adda_p2p_chat_v3';
+      const CHANNEL_NAME = 'adda_p2p_chat_v4';
 
       function cleanDbUrl(url) {
         return (url || '').trim().replace(/\/+$/, '');
@@ -1589,6 +1731,8 @@
 
         roomId: null,
         partner: null,
+        lastPartnerId: null,
+        lastPartnerLeftAt: 0,
         chatActive: false,
         messages: [],
         seenMsgIds: {},
@@ -1599,6 +1743,7 @@
         p2pConnected: false,
         p2pFallbackTimer: null,
         rtcAnswerPollTimer: null,
+        autoRematchTimer: null,
 
         realPeers: {},
 
@@ -1625,10 +1770,14 @@
         onlinePillBtn: document.getElementById('onlinePillBtn'),
         settingsBtn: document.getElementById('settingsBtn'),
 
+        genderSection: document.getElementById('genderSection'),
+        returningStartBox: document.getElementById('returningStartBox'),
+        startChatMainBtn: document.getElementById('startChatMainBtn'),
+        savedGenderLinkBtn: document.getElementById('savedGenderLinkBtn'),
         selectMaleBtn: document.getElementById('selectMaleBtn'),
         selectFemaleBtn: document.getElementById('selectFemaleBtn'),
 
-        connectingCore: document.getElementById('connectingCore'),
+        radarStage: document.getElementById('radarStage'),
         connectingStatusText: document.getElementById('connectingStatusText'),
         waitingHint: document.getElementById('waitingHint'),
         selfGenderChip: document.getElementById('selfGenderChip'),
@@ -1647,7 +1796,6 @@
         disconnectedPanel: document.getElementById('disconnectedPanel'),
         disconnectedTitle: document.getElementById('disconnectedTitle'),
         findNewBtn: document.getElementById('findNewBtn'),
-        changeGenderBtn: document.getElementById('changeGenderBtn'),
 
         composerWrap: document.getElementById('composerWrap'),
         emojiToggleBtn: document.getElementById('emojiToggleBtn'),
@@ -1657,6 +1805,8 @@
 
         settingsScrim: document.getElementById('settingsScrim'),
         closeSettingsBtn: document.getElementById('closeSettingsBtn'),
+        setMaleBtn: document.getElementById('setMaleBtn'),
+        setFemaleBtn: document.getElementById('setFemaleBtn'),
         soundSwitch: document.getElementById('soundSwitch'),
         themeSwitch: document.getElementById('themeSwitch'),
         toastEl: document.getElementById('toastEl')
@@ -1667,7 +1817,26 @@
         el.toastEl.textContent = msg;
         el.toastEl.classList.add('show');
         clearTimeout(toastTimeout);
-        toastTimeout = setTimeout(() => el.toastEl.classList.remove('show'), 2500);
+        toastTimeout = setTimeout(() => el.toastEl.classList.remove('show'), 2600);
+      }
+
+      function saveGenderPreference(gender) {
+        state.myGender = gender;
+        try {
+          if (gender) localStorage.setItem('adda_my_gender', gender);
+        } catch (e) {}
+        syncSettingsGenderUI();
+      }
+
+      function syncSettingsGenderUI() {
+        el.setMaleBtn.className = 'g-pill-btn' + (state.myGender === 'male' ? ' active-male' : '');
+        el.setFemaleBtn.className = 'g-pill-btn' + (state.myGender === 'female' ? ' active-female' : '');
+        const hasGender = state.myGender === 'male' || state.myGender === 'female';
+        el.genderSection.style.display = hasGender ? 'none' : 'flex';
+        el.returningStartBox.classList.toggle('visible', hasGender);
+        if (hasGender) {
+          el.savedGenderLinkBtn.textContent = 'আপনার পরিচয়: ' + (state.myGender === 'male' ? 'পুরুষ' : 'নারী') + ' • সেটিংস থেকে বদলান';
+        }
       }
 
       function switchView(name) {
@@ -1723,7 +1892,35 @@
         return code === 'm' ? 'male' : (code === 'f' ? 'female' : null);
       }
 
-      /* ==================== LOCAL MULTI-TAB SYNC ==================== */
+      /* ==================== SMART PRIORITY CANDIDATE PICKER ==================== */
+      function pickBestCandidate(waitingList, now) {
+        if (!waitingList.length) return null;
+
+        // Avoid immediately rematching the exact person who just disconnected (for 6s) if anyone else is waiting
+        let pool = waitingList;
+        if (state.lastPartnerId && now - state.lastPartnerLeftAt < 6000) {
+          const others = waitingList.filter((p) => p.id !== state.lastPartnerId);
+          if (others.length) pool = others;
+        }
+
+        const myG = genderShort(state.myGender);
+        // Priority 1: Opposite gender (Male <-> Female) matches immediately!
+        const opposite = pool.filter((p) => p.g && p.g !== myG);
+        if (opposite.length) {
+          opposite.sort((a, b) => (a.w || 0) - (b.w || 0));
+          return opposite[0];
+        }
+
+        // Priority 2: If no opposite gender is free, match same gender smoothly after 2.5s!
+        if (now - state.searchStartedAt >= 2500) {
+          pool.sort((a, b) => (a.w || 0) - (b.w || 0));
+          return pool[0];
+        }
+
+        return null;
+      }
+
+      /* ==================== SAME-BROWSER MULTI-TAB SYNC (BroadcastChannel) ==================== */
       let bc = null;
       try {
         if (typeof BroadcastChannel !== 'undefined') {
@@ -1760,11 +1957,11 @@
         if (data.type === 'PRESENCE' && data.p) {
           state.realPeers[data.from] = data.p;
           updateOnlineCounters(true);
-          if (state.view === 'connecting' && !state.firebaseUrl) tryMatchLocalPeers();
+          if (state.view === 'connecting') tryMatchLocalPeers();
         } else if (data.type === 'LEAVE') {
           delete state.realPeers[data.from];
           if (state.chatActive && state.partner && state.partner.transport === 'tab' && state.partner.id === data.from) {
-            handlePartnerDisconnected('অচেনা বন্ধু চলে গেছেন');
+            handlePartnerLeftRematch('অচেনা বন্ধু চলে গেছেন');
           }
           updateOnlineCounters(true);
         } else if (data.type === 'MATCH_OFFER' && data.to === PEER_ID) {
@@ -1786,26 +1983,22 @@
         } else if (data.type === 'REACTION' && data.roomId === state.roomId && state.chatActive) {
           applyReaction(data.msgId, data.emoji, false);
         } else if (data.type === 'CHAT_END' && data.roomId === state.roomId && state.chatActive) {
-          handlePartnerDisconnected('অচেনা বন্ধু চ্যাট ছেড়েছেন');
+          handlePartnerLeftRematch('অচেনা বন্ধু চ্যাট ছেড়েছেন');
         }
       }
 
       function tryMatchLocalPeers() {
         if (state.view !== 'connecting') return false;
-        const waiting = Object.values(state.realPeers).filter((p) => p.id !== PEER_ID && p.s === 1 && p.g);
-        if (!waiting.length) return false;
+        const now = Date.now();
+        const waiting = Object.values(state.realPeers).filter(
+          (p) => p.id !== PEER_ID && p.s === 1 && p.g && now - (p.t || 0) < 5000
+        );
+        const target = pickBestCandidate(waiting, now);
+        if (!target) return false;
 
-        const myG = genderShort(state.myGender);
-        const opposite = waiting.filter((p) => p.g !== myG);
-        let candidates = opposite;
-        if (!candidates.length && Date.now() - state.searchStartedAt > 3000) candidates = waiting;
-        if (!candidates.length) return false;
-
-        candidates.sort((a, b) => (a.w || 0) - (b.w || 0));
-        const target = candidates[0];
-
+        // Only match via BroadcastChannel if target is a local browser tab
         if (PEER_ID < target.id) {
-          const roomId = 't_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 5);
+          const roomId = 't_' + now.toString(36) + '_' + Math.random().toString(36).slice(2, 5);
           sendLocal({ type: 'MATCH_OFFER', to: target.id, roomId: roomId, gender: state.myGender });
           return true;
         }
@@ -1853,7 +2046,7 @@
       function waitForIceComplete(pc, timeoutMs) {
         return new Promise((resolve) => {
           if (pc.iceGatheringState === 'complete') return resolve();
-          const timer = setTimeout(resolve, timeoutMs || 1800);
+          const timer = setTimeout(resolve, timeoutMs || 1600);
           pc.addEventListener('icegatheringstatechange', () => {
             if (pc.iceGatheringState === 'complete') {
               clearTimeout(timer);
@@ -1890,14 +2083,14 @@
             } else if (msg.k === 'r') {
               applyReaction(msg.i, msg.e, false);
             } else if (msg.k === 'e') {
-              handlePartnerDisconnected('অচেনা বন্ধু চ্যাট ছেড়েছেন');
+              handlePartnerLeftRematch('অচেনা বন্ধু চ্যাট ছেড়েছেন');
             }
           } catch (e) {}
         };
 
         dc.onclose = () => {
           if (state.chatActive && state.p2pConnected) {
-            handlePartnerDisconnected('অচেনা বন্ধু চলে গেছেন');
+            handlePartnerLeftRematch('অচেনা বন্ধু চলে গেছেন');
           }
         };
       }
@@ -1913,11 +2106,12 @@
           const pc = new RTCPeerConnection(RTC_CONFIG);
           state.pc = pc;
 
+          // Fast 4.5s fallback to auto-deleting cloud relay if strict NAT blocks P2P
           state.p2pFallbackTimer = setTimeout(() => {
             if (state.chatActive && state.roomId === roomId && !state.p2pConnected) {
               activateCloudRelayFallback(roomId);
             }
-          }, 6500);
+          }, 4500);
 
           if (isInitiator) {
             const dc = pc.createDataChannel('chat', { ordered: true });
@@ -1925,7 +2119,7 @@
 
             const offer = await pc.createOffer();
             await pc.setLocalDescription(offer);
-            await waitForIceComplete(pc, 1800);
+            await waitForIceComplete(pc, 1600);
             if (!state.chatActive || state.roomId !== roomId) return;
 
             await fbRequest('/r/' + roomId + '/o', 'PUT', pc.localDescription.sdp);
@@ -1942,7 +2136,7 @@
                   await pc.setRemoteDescription({ type: 'answer', sdp: ansSdp });
                 } catch (e) {}
               }
-            }, 900);
+            }, 800);
           } else {
             pc.ondatachannel = (ev) => wireDataChannel(ev.channel, roomId);
 
@@ -1958,12 +2152,12 @@
                   await pc.setRemoteDescription({ type: 'offer', sdp: offSdp });
                   const answer = await pc.createAnswer();
                   await pc.setLocalDescription(answer);
-                  await waitForIceComplete(pc, 1800);
+                  await waitForIceComplete(pc, 1600);
                   if (!state.chatActive || state.roomId !== roomId) return;
                   await fbRequest('/r/' + roomId + '/a', 'PUT', pc.localDescription.sdp);
                 } catch (e) {}
               }
-            }, 900);
+            }, 800);
           }
         } catch (e) {
           activateCloudRelayFallback(roomId);
@@ -1999,10 +2193,10 @@
             } else if (item.k === 'r') {
               applyReaction(item.i, item.e, false);
             } else if (item.k === 'e') {
-              handlePartnerDisconnected('অচেনা বন্ধু চ্যাট ছেড়েছেন');
+              handlePartnerLeftRematch('অচেনা বন্ধু চ্যাট ছেড়েছেন');
             }
           }
-        }, 1100);
+        }, 950);
       }
 
       async function pollCloudPresenceAndMatch() {
@@ -2020,10 +2214,10 @@
         const freshPeers = {};
         Object.keys(all).forEach((pid) => {
           const p = all[pid];
-          if (p && (pid === PEER_ID || now - (p.t || 0) < 22000)) {
+          if (p && (pid === PEER_ID || now - (p.t || 0) < 20000)) {
             p.id = pid;
             freshPeers[pid] = p;
-          } else if (p && now - (p.t || 0) > 45000) {
+          } else if (p && now - (p.t || 0) > 40000) {
             fbRequest('/p/' + pid, 'DELETE');
           }
         });
@@ -2039,22 +2233,14 @@
           }
 
           const waiting = Object.values(freshPeers).filter((p) => p.id !== PEER_ID && p.s === 1 && p.g);
-          if (!waiting.length) return;
-
-          const myG = genderShort(state.myGender);
-          const opposite = waiting.filter((p) => p.g !== myG);
-          let candidates = opposite;
-          if (!candidates.length && now - state.searchStartedAt > 3500) candidates = waiting;
-          if (!candidates.length) return;
-
-          candidates.sort((a, b) => (a.w || 0) - (b.w || 0));
-          const target = candidates[0];
+          const target = pickBestCandidate(waiting, now);
+          if (!target) return;
 
           if (PEER_ID < target.id) {
-            const roomId = 'c_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 5);
+            const roomId = 'c_' + now.toString(36) + '_' + Math.random().toString(36).slice(2, 5);
             await fbRequest('/i/' + target.id, 'PUT', {
               f: PEER_ID,
-              g: myG,
+              g: genderShort(state.myGender),
               r: roomId,
               t: now
             });
@@ -2066,8 +2252,8 @@
       function scheduleCloudPoll() {
         clearInterval(state.cloudPollTimer);
         if (!state.firebaseUrl) return;
-        let interval = 5500;
-        if (state.view === 'connecting') interval = 2200;
+        let interval = 5000;
+        if (state.view === 'connecting') interval = 1600;
         else if (state.view === 'chat' && state.chatActive && state.p2pConnected) interval = 15000;
         state.cloudPollTimer = setInterval(pollCloudPresenceAndMatch, interval);
       }
@@ -2079,28 +2265,9 @@
       }
 
       /* ==================== LOCAL HEARTBEAT ==================== */
-      function pruneStaleLocalPeers() {
-        if (state.firebaseUrl) return;
-        const now = Date.now();
-        let changed = false;
-        Object.keys(state.realPeers).forEach((pid) => {
-          if (pid !== PEER_ID && now - (state.realPeers[pid].t || 0) > 4500) {
-            if (state.chatActive && state.partner && state.partner.transport === 'tab' && state.partner.id === pid) {
-              handlePartnerDisconnected('অচেনা বন্ধু চলে গেছেন');
-            }
-            delete state.realPeers[pid];
-            changed = true;
-          }
-        });
-        if (changed) updateOnlineCounters(true);
-      }
-
       setInterval(() => {
-        if (!state.firebaseUrl) {
-          pruneStaleLocalPeers();
-          broadcastLocalPresence();
-          if (state.view === 'connecting') tryMatchLocalPeers();
-        }
+        broadcastLocalPresence();
+        if (state.view === 'connecting') tryMatchLocalPeers();
       }, 1200);
 
       window.addEventListener('beforeunload', () => {
@@ -2132,26 +2299,32 @@
       const SEARCH_STATUS_LINES = [
         'অনলাইনে থাকা সেরা ম্যাচ বাছাই করা হচ্ছে...',
         'পুরুষ ও নারীর অগ্রাধিকার মিলিয়ে দেখা হচ্ছে...',
-        'অচেনা সঙ্গীর সাথে সংযোগ তৈরি হচ্ছে...'
+        'ফ্রি অচেনা সঙ্গীর সাথে সংযোগ তৈরি হচ্ছে...'
       ];
 
       function clearSearchTimers() {
         clearInterval(state.statusRotateTimer);
         clearTimeout(state.waitingHintTimer);
         clearTimeout(state.partnerTypingClearTimer);
+        clearTimeout(state.autoRematchTimer);
       }
 
       function startSearching(gender) {
         clearSearchTimers();
         closeWebRTC();
-        state.myGender = gender;
+        if (gender) saveGenderPreference(gender);
+        if (!state.myGender) {
+          switchView('lobby');
+          return;
+        }
+
         state.searchStartedAt = Date.now();
         state.roomId = null;
         state.partner = null;
         state.chatActive = false;
 
-        el.connectingCore.classList.toggle('female-self', gender === 'female');
-        el.selfGenderChip.textContent = 'আপনার পরিচয়: ' + (gender === 'male' ? 'পুরুষ (Male)' : 'নারী (Female)');
+        el.radarStage.classList.toggle('female-self', state.myGender === 'female');
+        el.selfGenderChip.textContent = 'আপনার পরিচয়: ' + (state.myGender === 'male' ? 'পুরুষ (Male)' : 'নারী (Female)');
         el.connectingStatusText.textContent = SEARCH_STATUS_LINES[0];
         el.waitingHint.classList.remove('visible');
 
@@ -2166,10 +2339,10 @@
 
         state.waitingHintTimer = setTimeout(() => {
           if (state.view === 'connecting') el.waitingHint.classList.add('visible');
-        }, 4000);
+        }, 4200);
 
         if (state.firebaseUrl) pollCloudPresenceAndMatch();
-        else tryMatchLocalPeers();
+        tryMatchLocalPeers();
       }
 
       function enterChatRoom(partner, roomId) {
@@ -2373,56 +2546,77 @@
         dispatchPeerPacket({ k: 'm', i: msgId, x: text });
       }
 
-      function handlePartnerDisconnected(reason) {
+      /* Close chat cleanly and AUTOMATICALLY search for a new partner when the OTHER person leaves */
+      function handlePartnerLeftRematch(reason) {
         if (!state.chatActive) return;
+        const oldRoom = state.roomId;
+        state.lastPartnerId = state.partner ? state.partner.id : null;
+        state.lastPartnerLeftAt = Date.now();
+
+        clearSearchTimers();
+        closeWebRTC();
+        hidePartnerTyping();
+        state.chatActive = false;
+
+        if (state.firebaseUrl && oldRoom) fbRequest('/r/' + oldRoom, 'DELETE');
+
+        playTone('leave');
+        showToast((reason || 'অচেনা বন্ধু চলে গেছেন') + ' — নতুন সঙ্গী খোঁজা হচ্ছে...');
+
+        el.partnerStatus.className = 'partner-status';
+        el.partnerStatus.textContent = 'বিচ্ছিন্ন';
+        el.composerWrap.classList.add('hidden');
+        el.icebreakersRow.classList.add('hidden');
+        appendSystemPill((reason || 'সংযোগ বিচ্ছিন্ন হয়েছে') + '। নতুন সঙ্গী খোঁজা হচ্ছে...', false);
+
+        state.autoRematchTimer = setTimeout(() => {
+          startSearching(state.myGender);
+        }, 1100);
+      }
+
+      /* User themselves tapped End (×) or Next (পরবর্তী) */
+      function endCurrentChat(andFindNext) {
+        if (state.chatActive && state.partner) {
+          state.lastPartnerId = state.partner.id;
+          state.lastPartnerLeftAt = Date.now();
+          dispatchPeerPacket({ k: 'e' });
+        }
         const oldRoom = state.roomId;
         clearSearchTimers();
         closeWebRTC();
         hidePartnerTyping();
         state.chatActive = false;
 
-        if (state.firebaseUrl && oldRoom) {
-          fbRequest('/r/' + oldRoom, 'DELETE');
-        }
+        if (state.firebaseUrl && oldRoom) fbRequest('/r/' + oldRoom, 'DELETE');
 
-        el.partnerStatus.className = 'partner-status';
-        el.partnerStatus.textContent = 'বিচ্ছিন্ন';
-        appendSystemPill(reason || 'সংযোগ বিচ্ছিন্ন হয়েছে', false);
-
-        el.composerWrap.classList.add('hidden');
-        el.icebreakersRow.classList.add('hidden');
-        el.disconnectedTitle.textContent = reason || 'চ্যাটটি শেষ হয়েছে';
-        el.disconnectedPanel.classList.add('visible');
-        playTone('leave');
-        broadcastLocalPresence();
-        if (state.firebaseUrl) {
-          pushCloudPresence();
-          scheduleCloudPoll();
-        }
-      }
-
-      function endCurrentChat(andFindNext) {
-        if (state.chatActive && state.partner) {
-          dispatchPeerPacket({ k: 'e' });
-        }
         if (andFindNext) {
-          const oldRoom = state.roomId;
-          closeWebRTC();
-          if (state.firebaseUrl && oldRoom) fbRequest('/r/' + oldRoom, 'DELETE');
           showToast('নতুন অচেনা সঙ্গী খোঁজা হচ্ছে...');
-          startSearching(state.myGender || 'male');
+          startSearching(state.myGender);
         } else {
-          handlePartnerDisconnected('আপনি চ্যাটটি শেষ করেছেন');
+          playTone('leave');
+          el.partnerStatus.className = 'partner-status';
+          el.partnerStatus.textContent = 'চ্যাট বন্ধ';
+          appendSystemPill('আপনি চ্যাটটি বন্ধ করেছেন', false);
+          el.composerWrap.classList.add('hidden');
+          el.icebreakersRow.classList.add('hidden');
+          el.disconnectedTitle.textContent = 'চ্যাটটি বন্ধ করা হয়েছে';
+          el.disconnectedPanel.classList.add('visible');
+          broadcastLocalPresence();
+          if (state.firebaseUrl) {
+            pushCloudPresence();
+            scheduleCloudPoll();
+          }
         }
       }
 
       /* ==================== EVENT LISTENERS ==================== */
       el.selectMaleBtn.addEventListener('click', () => startSearching('male'));
       el.selectFemaleBtn.addEventListener('click', () => startSearching('female'));
+      el.startChatMainBtn.addEventListener('click', () => startSearching(state.myGender));
+      el.savedGenderLinkBtn.addEventListener('click', () => openSettings());
 
       el.cancelSearchBtn.addEventListener('click', () => {
         clearSearchTimers();
-        state.myGender = null;
         switchView('lobby');
       });
 
@@ -2433,17 +2627,13 @@
         closeWebRTC();
         if (state.firebaseUrl && oldRoom) fbRequest('/r/' + oldRoom, 'DELETE');
         state.chatActive = false;
-        state.myGender = null;
-        switchView('lobby');
+        if (state.myGender) startSearching(state.myGender);
+        else switchView('lobby');
       });
 
       el.nextStrangerBtn.addEventListener('click', () => endCurrentChat(true));
       el.endChatBtn.addEventListener('click', () => endCurrentChat(false));
-      el.findNewBtn.addEventListener('click', () => startSearching(state.myGender || 'male'));
-      el.changeGenderBtn.addEventListener('click', () => {
-        state.myGender = null;
-        switchView('lobby');
-      });
+      el.findNewBtn.addEventListener('click', () => startSearching(state.myGender));
 
       el.messageInput.addEventListener('input', () => {
         const val = el.messageInput.value;
@@ -2492,7 +2682,11 @@
         }
       });
 
-      function openSettings() { el.settingsScrim.classList.add('open'); }
+      // Settings Sheet
+      function openSettings() {
+        syncSettingsGenderUI();
+        el.settingsScrim.classList.add('open');
+      }
       function closeSettings() { el.settingsScrim.classList.remove('open'); }
 
       el.settingsBtn.addEventListener('click', openSettings);
@@ -2500,6 +2694,18 @@
       el.closeSettingsBtn.addEventListener('click', closeSettings);
       el.settingsScrim.addEventListener('click', (e) => {
         if (e.target === el.settingsScrim) closeSettings();
+      });
+
+      el.setMaleBtn.addEventListener('click', () => {
+        saveGenderPreference('male');
+        showToast('জেন্ডার "পুরুষ" সেট করা হয়েছে');
+        if (state.view === 'connecting') startSearching('male');
+      });
+
+      el.setFemaleBtn.addEventListener('click', () => {
+        saveGenderPreference('female');
+        showToast('জেন্ডার "নারী" সেট করা হয়েছে');
+        if (state.view === 'connecting') startSearching('female');
       });
 
       el.soundSwitch.addEventListener('click', () => {
@@ -2515,6 +2721,33 @@
         try { localStorage.setItem('adda_theme', state.darkMode ? 'dark' : 'light'); } catch (e) {}
       });
 
+      /* ==================== MOBILE KEYBOARD VIEWPORT LOCK (ZERO JUMP) ==================== */
+      const appShellEl = document.querySelector('.app-shell');
+      function syncMobileViewport() {
+        if (!appShellEl) return;
+        if (window.visualViewport) {
+          appShellEl.style.height = window.visualViewport.height + 'px';
+          appShellEl.style.top = window.visualViewport.offsetTop + 'px';
+          if (state.view === 'chat') scrollMessagesToBottom();
+        } else {
+          appShellEl.style.height = window.innerHeight + 'px';
+          appShellEl.style.top = '0px';
+        }
+      }
+      if (window.visualViewport) {
+        window.visualViewport.addEventListener('resize', syncMobileViewport);
+        window.visualViewport.addEventListener('scroll', syncMobileViewport);
+      }
+      window.addEventListener('resize', syncMobileViewport);
+      el.messageInput.addEventListener('focus', () => {
+        setTimeout(() => {
+          syncMobileViewport();
+          scrollMessagesToBottom();
+        }, 120);
+      });
+      syncMobileViewport();
+
+      /* ==================== INIT (AUTO-CONNECT IF GENDER ALREADY SAVED) ==================== */
       try {
         const savedTheme = localStorage.getItem('adda_theme');
         if (savedTheme === 'dark') {
@@ -2522,11 +2755,21 @@
           el.themeSwitch.classList.add('on');
           document.documentElement.setAttribute('data-theme', 'dark');
         }
+        const savedGender = localStorage.getItem('adda_my_gender');
+        if (savedGender === 'male' || savedGender === 'female') {
+          state.myGender = savedGender;
+        }
       } catch (e) {}
 
+      syncSettingsGenderUI();
       broadcastLocalPresence();
       updateOnlineCounters(false);
       if (state.firebaseUrl) startCloudLoops();
+
+      // If user already chose gender once before, automatically start connecting right away!
+      if (state.myGender) {
+        startSearching(state.myGender);
+      }
     })();
   </script>
 </body>
