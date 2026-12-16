@@ -119,6 +119,8 @@
     }
 
     html, body {
+      position: fixed;
+      inset: 0;
       height: 100%;
       width: 100%;
       overflow: hidden;
@@ -137,7 +139,7 @@
     .app-shell {
       display: flex;
       flex-direction: column;
-      position: fixed;
+      position: absolute;
       inset: 0;
       margin: 0 auto;
       width: 100%;
@@ -570,47 +572,52 @@
 
     .radar-wave {
       position: absolute;
-      width: 76px;
-      height: 76px;
+      width: 78px;
+      height: 78px;
       border-radius: 50%;
       border: 1.5px solid var(--primary);
       opacity: 0;
-      animation: radarExpand 2.4s cubic-bezier(0.2, 0.6, 0.3, 1) infinite;
+      will-change: transform, opacity;
+      animation: radarExpand 2.7s cubic-bezier(0.22, 1, 0.36, 1) infinite;
     }
 
     .radar-stage.female-self .radar-wave {
       border-color: var(--secondary);
     }
 
-    .radar-wave.w2 { animation-delay: 0.8s; }
-    .radar-wave.w3 { animation-delay: 1.6s; }
+    .radar-wave.w2 { animation-delay: 0.9s; }
+    .radar-wave.w3 { animation-delay: 1.8s; }
 
     @keyframes radarExpand {
-      0% { transform: scale(1); opacity: 0.48; }
-      100% { transform: scale(2.05); opacity: 0; }
+      0% { transform: scale(0.95); opacity: 0; }
+      14% { opacity: 0.42; }
+      100% { transform: scale(2.1); opacity: 0; }
     }
 
     .arc-spinner {
       position: absolute;
-      width: 92px;
-      height: 92px;
-      animation: spinArc 1.5s linear infinite;
+      width: 96px;
+      height: 96px;
+      will-change: transform;
+      animation: spinArc 1.9s linear infinite;
     }
 
     .arc-spinner circle {
       fill: none;
-      stroke-width: 3;
+      stroke-width: 3.2;
       stroke-linecap: round;
     }
 
     .arc-track {
       stroke: var(--surface-container-highest);
+      opacity: 0.7;
     }
 
     .arc-fill {
       stroke: var(--primary);
-      stroke-dasharray: 68 200;
-      animation: dashArc 1.5s ease-in-out infinite;
+      stroke-dasharray: 28 236;
+      stroke-dashoffset: 0;
+      animation: dashArc 1.9s cubic-bezier(0.4, 0, 0.2, 1) infinite;
     }
 
     .radar-stage.female-self .arc-fill {
@@ -618,25 +625,33 @@
     }
 
     @keyframes spinArc {
+      0% { transform: rotate(0deg); }
       100% { transform: rotate(360deg); }
     }
 
     @keyframes dashArc {
-      0% { stroke-dasharray: 24 200; stroke-dashoffset: 0; }
-      50% { stroke-dasharray: 96 200; stroke-dashoffset: -36; }
-      100% { stroke-dasharray: 24 200; stroke-dashoffset: -124; }
+      0% { stroke-dasharray: 26 238; stroke-dashoffset: 0; }
+      50% { stroke-dasharray: 146 118; stroke-dashoffset: -66; }
+      100% { stroke-dasharray: 26 238; stroke-dashoffset: -264; }
     }
 
     .radar-core {
       position: relative;
-      width: 70px;
-      height: 70px;
+      width: 72px;
+      height: 72px;
       border-radius: 50%;
       background-color: var(--primary-container);
       color: var(--on-primary-container);
       display: grid;
       place-items: center;
       z-index: 2;
+      will-change: transform;
+      animation: coreBreathe 2.7s ease-in-out infinite;
+    }
+
+    @keyframes coreBreathe {
+      0%, 100% { transform: scale(0.97); }
+      50% { transform: scale(1.04); }
     }
 
     .radar-stage.female-self .radar-core {
@@ -998,8 +1013,11 @@
     }
 
     .msg-status.seen {
-      color: var(--tertiary);
+      color: #0EA5A4;
       animation: seenPop 340ms var(--spring-fast-spatial) both;
+    }
+    [data-theme="dark"] .msg-status.seen {
+      color: #5EEAD4;
     }
 
     @keyframes seenPop {
@@ -3105,8 +3123,8 @@
         }
       }
 
-      const SVG_SENT_TICK = '<svg class="tick-svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-label="পাঠানো হয়েছে"><polyline points="20 6 9 17 4 12"/></svg>';
-      const SVG_SEEN_TICK = '<svg class="tick-svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.35" stroke-linecap="round" stroke-linejoin="round" aria-label="সিন"><path d="M18 6 7 17l-5-5"/><path d="m22 10-7.5 7.5L13 16"/></svg>';
+      const SVG_SENT_TICK = '<svg class="tick-svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-label="পাঠানো হয়েছে"><path d="M5 13l4 4L19 7"/></svg>';
+      const SVG_SEEN_TICK = '<svg class="tick-svg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-label="সিন"><path d="M2 13l4 4L16 7"/><path d="M9 14.5l2.5 2.5L22 7"/></svg>';
       const SVG_REPLY_ICON = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 17 4 12 9 7"/><path d="M20 18v-2a4 4 0 0 0-4-4H4"/></svg>';
 
       function mapIncomingReply(q) {
@@ -3940,6 +3958,7 @@
       const isIOSDevice = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
       function syncMobileViewport() {
         if (!appShellEl) return;
+        window.scrollTo(0, 0);
         if (isIOSDevice && window.visualViewport) {
           const vv = window.visualViewport;
           if (Math.abs(window.innerHeight - vv.height) > 50) {
@@ -3952,25 +3971,25 @@
             appShellEl.style.bottom = '';
           }
         } else {
-          // Android Chrome/Brave uses native interactive-widget=resizes-content + fixed inset:0 (zero mid-screen sticking!)
           appShellEl.style.height = '';
           appShellEl.style.top = '';
           appShellEl.style.bottom = '';
         }
-        if (state.view === 'chat') scrollMessagesToBottom();
+        if (state.view === 'chat') {
+          requestAnimationFrame(scrollMessagesToBottom);
+        }
       }
-      if (isIOSDevice && window.visualViewport) {
+      if (window.visualViewport) {
         window.visualViewport.addEventListener('resize', syncMobileViewport);
-        window.visualViewport.addEventListener('scroll', syncMobileViewport);
+        window.visualViewport.addEventListener('scroll', () => window.scrollTo(0, 0));
       }
-      window.addEventListener('resize', () => {
-        if (state.view === 'chat') scrollMessagesToBottom();
-      });
+      window.addEventListener('resize', syncMobileViewport);
+      window.addEventListener('orientationchange', () => setTimeout(syncMobileViewport, 150));
       el.messageInput.addEventListener('focus', () => {
-        setTimeout(() => {
-          syncMobileViewport();
-          scrollMessagesToBottom();
-        }, 140);
+        setTimeout(syncMobileViewport, 140);
+      });
+      el.messageInput.addEventListener('blur', () => {
+        setTimeout(syncMobileViewport, 160);
       });
       syncMobileViewport();
 
@@ -3993,10 +4012,8 @@
       updateOnlineCounters(false);
       if (state.firebaseUrl) startCloudLoops();
 
-      // If user already chose gender once before, automatically start connecting right away!
-      if (state.myGender) {
-        startSearching(state.myGender);
-      }
+      // Always open on the clean Home screen; connect ONLY when user taps "চ্যাট শুরু করুন"
+      switchView('lobby');
     })();
   </script>
 </body>
