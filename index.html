@@ -4,10 +4,10 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>আড্ডা — অচেনা চ্যাট</title>
-  <meta name="description" content="লগইন ও চ্যাট হিস্ট্রি ছাড়াই শুধু পুরুষ বা নারী সিলেক্ট করে অচেনা মানুষের সাথে সরাসরি WebRTC P2P রিয়েল-টাইম চ্যাট করুন।" />
+  <meta name="description" content="লগইন ছাড়াই শুধু পুরুষ বা নারী সিলেক্ট করে অচেনা মানুষের সাথে সরাসরি রিয়েল-টাইম চ্যাট করুন।" />
   <meta name="theme-color" content="#FCFBF8" />
   <meta property="og:title" content="আড্ডা — অচেনা চ্যাট" />
-  <meta property="og:description" content="এক ট্যাপেই শুরু হোক অচেনা গল্প — সরাসরি P2P রিয়েল-টাইম অ্যানোনিমাস চ্যাট।" />
+  <meta property="og:description" content="এক ট্যাপেই শুরু হোক অচেনা গল্প — রিয়েল-টাইম অ্যানোনিমাস চ্যাট।" />
   <meta property="og:type" content="website" />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='20' fill='%233B55C4'/%3E%3Cpath d='M48 30.8c0 8.5-7.2 15.4-16 15.4-2.5 0-4.9-.5-7-1.5L15 48l3.3-8.6C16.8 37 16 34 16 30.8c0-8.5 7.2-15.4 16-15.4s16 6.9 16 15.4z' fill='%23FFFFFF'/%3E%3Ccircle cx='26' cy='31' r='2.5' fill='%233B55C4'/%3E%3Ccircle cx='32' cy='31' r='2.5' fill='%23C64667'/%3E%3Ccircle cx='38' cy='31' r='2.5' fill='%231B7A6C'/%3E%3C/svg%3E" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -323,18 +323,7 @@
       color: var(--on-amber-container);
       font-size: 12px;
       font-weight: 600;
-      cursor: pointer;
-      border: none;
-      font-family: var(--font-sans);
-      transition: transform 260ms var(--spring-fast-spatial);
     }
-
-    .hero-badge-row.cloud-connected {
-      background-color: var(--tertiary-container);
-      color: var(--on-tertiary-container);
-    }
-
-    .hero-badge-row:active { transform: scale(0.95); }
 
     .hero-title {
       font-family: var(--font-serif);
@@ -350,7 +339,7 @@
     .hero-desc {
       font-size: 15px;
       color: var(--on-surface-variant);
-      max-width: 430px;
+      max-width: 420px;
       line-height: 1.6;
     }
 
@@ -587,7 +576,7 @@
     }
 
     .waiting-hint {
-      max-width: 380px;
+      max-width: 360px;
       padding: 12px 16px;
       border-radius: var(--radius-xl);
       background-color: var(--surface-container-low);
@@ -1107,7 +1096,7 @@
     .send-fab:disabled { opacity: 0.4; cursor: not-allowed; }
     .send-fab:not(:disabled):active { border-radius: 999px; transform: scale(0.88); }
 
-    /* ==================== MODAL SHEET ==================== */
+    /* ==================== CLEAN USER SETTINGS SHEET ==================== */
     .scrim {
       position: fixed;
       inset: 0;
@@ -1134,7 +1123,7 @@
       display: flex;
       flex-direction: column;
       gap: 14px;
-      max-height: 88dvh;
+      max-height: 80dvh;
       overflow-y: auto;
     }
 
@@ -1173,63 +1162,12 @@
       background-color: var(--surface-container-low);
     }
 
-    .seg-item.col { flex-direction: column; align-items: stretch; gap: 10px; }
     .seg-item:first-child { border-radius: var(--radius-xl) var(--radius-xl) var(--radius-xs) var(--radius-xs); }
     .seg-item:last-child { border-radius: var(--radius-xs) var(--radius-xs) var(--radius-xl) var(--radius-xl); }
     .seg-item:only-child { border-radius: var(--radius-xl); }
 
     .seg-title { font-size: 14px; font-weight: 600; color: var(--on-surface); }
     .seg-desc { font-size: 12px; color: var(--on-surface-variant); margin-top: 2px; line-height: 1.5; }
-
-    .db-input-row { display: flex; gap: 8px; width: 100%; }
-
-    .db-input {
-      flex: 1;
-      border: none;
-      outline: none;
-      border-radius: var(--radius-lg);
-      background-color: var(--surface-container-high);
-      color: var(--on-surface);
-      padding: 10px 12px;
-      font-family: 'Inter', monospace;
-      font-size: 12.5px;
-    }
-
-    .db-input::placeholder { color: var(--on-surface-variant); }
-
-    .db-save-btn {
-      padding: 10px 16px;
-      border-radius: var(--radius-lg);
-      border: none;
-      background-color: var(--primary);
-      color: var(--on-primary);
-      font-family: var(--font-sans);
-      font-size: 13px;
-      font-weight: 600;
-      cursor: pointer;
-      flex-shrink: 0;
-      transition: transform 240ms var(--spring-fast-spatial);
-    }
-
-    .db-save-btn:active { transform: scale(0.94); }
-
-    .db-status-chip {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 4px 10px;
-      border-radius: var(--radius-full);
-      font-size: 11.5px;
-      font-weight: 600;
-      background-color: var(--amber-container);
-      color: var(--on-amber-container);
-      align-self: flex-start;
-    }
-
-    .db-status-chip.live {
-      background-color: var(--tertiary-container);
-      color: var(--on-tertiary-container);
-    }
 
     .m3-switch {
       width: 50px;
@@ -1301,12 +1239,12 @@
         </div>
         <div>
           <div class="brand-title">আড্ডা</div>
-          <span class="brand-sub">WebRTC P2P অচেনা চ্যাট • ০ হিস্ট্রি</span>
+          <span class="brand-sub">অচেনা মানুষের সাথে তাৎক্ষণিক চ্যাট</span>
         </div>
       </div>
 
       <div class="top-actions">
-        <button class="online-pill" id="onlinePillBtn" type="button" title="লাইভ অনলাইন স্ট্যাটাস ও ডাটাবেজ সেটিংস">
+        <button class="online-pill" id="onlinePillBtn" type="button" title="লাইভ অনলাইন স্ট্যাটাস">
           <span class="pulse-dot"></span>
           <span class="online-count-num" id="topOnlineCount">১</span>
           <span>অনলাইন</span>
@@ -1325,18 +1263,18 @@
       <section class="view lobby-view active" id="lobbyView">
         <div class="lobby-inner">
           <div class="hero-block">
-            <button class="hero-badge-row" id="syncBadgeBtn" type="button" title="ডাটাবেজ সংযোগ সেটআপ করুন">
+            <div class="hero-badge-row">
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
-              <span id="syncBadgeText">লোকাল ট্যাব সিঙ্ক • WebRTC + Firebase যুক্ত করুন</span>
-            </button>
+              <span>লগইন ছাড়াই অটো কানেক্ট</span>
+            </div>
             <h1 class="hero-title">এক ট্যাপেই শুরু হোক <span>অচেনা গল্প</span></h1>
-            <p class="hero-desc">কোনো চ্যাট হিস্ট্রি সেভ হয় না—সরাসরি WebRTC P2P সংযোগে দুজনের ফোনে রিয়েল-টাইম চ্যাট চলে, তাই ফ্রি ডাটাবেজেই শত শত ইউজার চলতে পারে।</p>
+            <p class="hero-desc">শুধু আপনার জেন্ডার সিলেক্ট করুন—অনলাইনে থাকা অচেনা কারো সাথে অটোমেটিক রিয়েল-টাইম চ্যাট শুরু হয়ে যাবে। কোনো চ্যাট হিস্ট্রি সেভ হয় না।</p>
           </div>
 
           <div class="live-strip">
             <div class="stat-cell c-total">
               <span class="stat-value" id="statTotal">১</span>
-              <span class="stat-label">আসল অনলাইন</span>
+              <span class="stat-label">মোট অনলাইন</span>
             </div>
             <div class="stat-cell c-male">
               <span class="stat-value" id="statMale">০</span>
@@ -1381,7 +1319,7 @@
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
               <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
             </svg>
-            <span>জিরো হিস্ট্রি P2P: ম্যাচ হলেই মেসেজ সরাসরি ফোনে-ফোনে যাবে, ডাটাবেজ থেকে সিগন্যাল মুছে যাবে</span>
+            <span>স্মার্ট ম্যাচিং: পুরুষ ও নারীর মধ্যে আগে ম্যাচ হবে • ব্যক্তিগত ও সুরক্ষিত</span>
           </div>
         </div>
       </section>
@@ -1403,11 +1341,11 @@
 
         <div class="connecting-text-wrap">
           <h2 class="connecting-title">সঙ্গী খোঁজা হচ্ছে...</h2>
-          <p class="connecting-sub" id="connectingStatusText">অনলাইনে থাকা রিয়েল মানুষের জন্য অপেক্ষা করা হচ্ছে...</p>
+          <p class="connecting-sub" id="connectingStatusText">অনলাইনে থাকা সেরা ম্যাচ বাছাই করা হচ্ছে...</p>
         </div>
 
         <div class="waiting-hint" id="waitingHint">
-          এখন শুধু আপনিই অনলাইনে আছেন। পরীক্ষা করতে এই পেজটি আরেকটি ট্যাবে খুলুন, অথবা আলাদা ডিভাইস থেকে চ্যাট করতে সেটিংস থেকে আপনার ফ্রি Firebase URL যুক্ত করুন।
+          এই মুহূর্তে অন্য কেউ অপেক্ষায় নেই—নতুন কেউ অনলাইনে এলেই অটোমেটিক কানেক্ট হয়ে যাবে।
         </div>
 
         <div class="self-chip" id="selfGenderChip">আপনার পরিচয়: পুরুষ</div>
@@ -1429,7 +1367,7 @@
               <div class="partner-name-row">
                 <span class="partner-name" id="partnerName">অচেনা বন্ধু</span>
                 <span class="gender-tag female" id="partnerGenderTag">নারী</span>
-                <span class="peer-type-tag" id="peerTypeTag">P2P ডিরেক্ট</span>
+                <span class="peer-type-tag" id="peerTypeTag">লাইভ</span>
               </div>
               <div class="partner-status" id="partnerStatus">অনলাইনে আছে</div>
             </div>
@@ -1503,34 +1441,22 @@
     </main>
   </div>
 
-  <!-- Settings & Ultra-Low-Bandwidth WebRTC + Firebase Sheet -->
+  <!-- Clean Public User Settings Sheet -->
   <div class="scrim" id="settingsScrim">
     <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
       <div class="sheet-handle"></div>
       <div class="sheet-header">
-        <h3 class="sheet-title" id="sheetTitle">WebRTC ও ডাটাবেজ সেটিংস</h3>
+        <h3 class="sheet-title" id="sheetTitle">সেটিংস</h3>
         <button class="icon-btn" id="closeSettingsBtn" type="button" aria-label="বন্ধ করুন">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
         </button>
       </div>
 
       <div class="segmented-list">
-        <div class="seg-item col">
-          <div>
-            <div class="seg-title">WebRTC P2P + Firebase সিগন্যালিং (০ হিস্ট্রি)</div>
-            <div class="seg-desc">Firebase শুধু প্রথম ২–৩ সেকেন্ড ম্যাচ করিয়ে দেয়; এরপর মেসেজ সরাসরি WebRTC দিয়ে ফোনে-ফোনে যায় এবং সিগন্যাল অটো মুছে যায়। ফলে ফ্রি প্ল্যানেই খুব কম ডেটায় বহু ইউজার চলে।</div>
-          </div>
-          <span class="db-status-chip" id="dbStatusChip">লোকাল ব্রাউজার মোড (একই ব্রাউজারের ট্যাব সিঙ্ক)</span>
-          <div class="db-input-row">
-            <input class="db-input" id="firebaseUrlInput" type="url" placeholder="https://your-app-default-rtdb.firebaseio.com" />
-            <button class="db-save-btn" id="saveDbBtn" type="button">সংযুক্ত</button>
-          </div>
-        </div>
-
         <div class="seg-item">
           <div>
-            <div class="seg-title">বর্তমানে আসল অনলাইন</div>
-            <div class="seg-desc">কোনো ফেক সংখ্যা নেই — শুধু সক্রিয় ইউজাররাই গণনা হচ্ছে</div>
+            <div class="seg-title">বর্তমানে অনলাইন</div>
+            <div class="seg-desc">এই মুহূর্তে সক্রিয় ইউজার সংখ্যা</div>
           </div>
           <strong style="color: var(--tertiary); font-size: 16px;" id="realTabCountLabel">১</strong>
         </div>
@@ -1561,11 +1487,12 @@
       'use strict';
 
       /* ============================================================================
-         GITHUB PAGES-এ লাইভ করার আগে নিচের লাইনে আপনার ফ্রি Firebase RTDB URL দিন।
-         উদাহরণ: const DEFAULT_FIREBASE_DB_URL = "https://adda-chat-default-rtdb.asia-southeast1.firebasedatabase.app";
+         OWNER CONFIG (পাবলিক ইউজাররা এটা দেখবে না):
+         শুধু নিচের লাইনে আপনার ফ্রি Firebase Realtime Database URL বসিয়ে GitHub-এ সেভ করুন।
+         উদাহরণ: const FIREBASE_DB_URL = 'https://adda-chat-default-rtdb.asia-southeast1.firebasedatabase.app';
          WebRTC P2P চালু থাকায় ম্যাচ হওয়ার পর চ্যাট মেসেজে Firebase-এর ০ বাইট খরচ হবে!
       ============================================================================ */
-      const DEFAULT_FIREBASE_DB_URL = '';
+      const FIREBASE_DB_URL = 'https://adda-chat-9e733-default-rtdb.asia-southeast1.firebasedatabase.app';
 
       const RTC_CONFIG = {
         iceServers: [
@@ -1648,11 +1575,6 @@
       const PEER_ID = 'p' + Math.random().toString(36).slice(2, 8) + Date.now().toString(36).slice(-4);
       const CHANNEL_NAME = 'adda_p2p_chat_v3';
 
-      let savedDbUrl = '';
-      try {
-        savedDbUrl = localStorage.getItem('adda_firebase_url') || '';
-      } catch (e) {}
-
       function cleanDbUrl(url) {
         return (url || '').trim().replace(/\/+$/, '');
       }
@@ -1661,19 +1583,17 @@
         view: 'lobby',
         myGender: null,
         searchStartedAt: 0,
-        firebaseUrl: cleanDbUrl(DEFAULT_FIREBASE_DB_URL || savedDbUrl),
-        cloudOk: false,
+        firebaseUrl: cleanDbUrl(FIREBASE_DB_URL),
         soundEnabled: true,
         darkMode: false,
 
         roomId: null,
-        partner: null, // { id, gender, transport: 'p2p' | 'cloud-relay' | 'tab', isInitiator }
+        partner: null,
         chatActive: false,
         messages: [],
         seenMsgIds: {},
         activeReactionMsgId: null,
 
-        // WebRTC handles
         pc: null,
         dc: null,
         p2pConnected: false,
@@ -1704,8 +1624,6 @@
         brandHomeBtn: document.getElementById('brandHomeBtn'),
         onlinePillBtn: document.getElementById('onlinePillBtn'),
         settingsBtn: document.getElementById('settingsBtn'),
-        syncBadgeBtn: document.getElementById('syncBadgeBtn'),
-        syncBadgeText: document.getElementById('syncBadgeText'),
 
         selectMaleBtn: document.getElementById('selectMaleBtn'),
         selectFemaleBtn: document.getElementById('selectFemaleBtn'),
@@ -1739,9 +1657,6 @@
 
         settingsScrim: document.getElementById('settingsScrim'),
         closeSettingsBtn: document.getElementById('closeSettingsBtn'),
-        firebaseUrlInput: document.getElementById('firebaseUrlInput'),
-        saveDbBtn: document.getElementById('saveDbBtn'),
-        dbStatusChip: document.getElementById('dbStatusChip'),
         soundSwitch: document.getElementById('soundSwitch'),
         themeSwitch: document.getElementById('themeSwitch'),
         toastEl: document.getElementById('toastEl')
@@ -1752,7 +1667,7 @@
         el.toastEl.textContent = msg;
         el.toastEl.classList.add('show');
         clearTimeout(toastTimeout);
-        toastTimeout = setTimeout(() => el.toastEl.classList.remove('show'), 2800);
+        toastTimeout = setTimeout(() => el.toastEl.classList.remove('show'), 2500);
       }
 
       function switchView(name) {
@@ -1764,25 +1679,6 @@
         if (state.firebaseUrl) {
           pushCloudPresence();
           scheduleCloudPoll();
-        }
-      }
-
-      function updateSyncBadgeUI() {
-        if (state.firebaseUrl && state.cloudOk) {
-          el.syncBadgeBtn.classList.add('cloud-connected');
-          el.syncBadgeText.textContent = 'WebRTC P2P + Firebase সক্রিয় (০ হিস্ট্রি)';
-          el.dbStatusChip.classList.add('live');
-          el.dbStatusChip.textContent = 'লাইভ: WebRTC P2P + আল্ট্রা-লাইট Firebase সিগন্যালিং';
-        } else if (state.firebaseUrl) {
-          el.syncBadgeBtn.classList.remove('cloud-connected');
-          el.syncBadgeText.textContent = 'ডাটাবেজে সংযোগ চেষ্টা চলছে...';
-          el.dbStatusChip.classList.remove('live');
-          el.dbStatusChip.textContent = 'Firebase URL যাচাই করা হচ্ছে...';
-        } else {
-          el.syncBadgeBtn.classList.remove('cloud-connected');
-          el.syncBadgeText.textContent = 'লোকাল ট্যাব সিঙ্ক • WebRTC + Firebase যুক্ত করুন';
-          el.dbStatusChip.classList.remove('live');
-          el.dbStatusChip.textContent = 'লোকাল মোড (একাধিক ডিভাইসের জন্য Firebase URL দিন)';
         }
       }
 
@@ -1814,7 +1710,6 @@
       }
 
       function getMyStatusCode() {
-        // 0 = lobby, 1 = searching, 2 = chatting
         if (state.view === 'connecting') return 1;
         if (state.view === 'chat' && state.chatActive) return 2;
         return 0;
@@ -1828,7 +1723,7 @@
         return code === 'm' ? 'male' : (code === 'f' ? 'female' : null);
       }
 
-      /* ==================== TRANSPORT 1: LOCAL MULTI-TAB ==================== */
+      /* ==================== LOCAL MULTI-TAB SYNC ==================== */
       let bc = null;
       try {
         if (typeof BroadcastChannel !== 'undefined') {
@@ -1917,7 +1812,7 @@
         return false;
       }
 
-      /* ==================== TRANSPORT 2: ULTRA-LIGHT FIREBASE + WEBRTC P2P ==================== */
+      /* ==================== WEBRTC P2P + ULTRA-LIGHT FIREBASE SIGNALING ==================== */
       async function fbRequest(path, method, body) {
         if (!state.firebaseUrl) return null;
         try {
@@ -1928,22 +1823,12 @@
           }
           const res = await fetch(state.firebaseUrl + path + '.json', opts);
           if (!res.ok) throw new Error('HTTP ' + res.status);
-          const data = await res.json();
-          if (!state.cloudOk) {
-            state.cloudOk = true;
-            updateSyncBadgeUI();
-          }
-          return data;
+          return await res.json();
         } catch (e) {
-          if (state.cloudOk) {
-            state.cloudOk = false;
-            updateSyncBadgeUI();
-          }
           return null;
         }
       }
 
-      // Ultra-compact ~38-byte presence payload (zero bloat!)
       async function pushCloudPresence() {
         if (!state.firebaseUrl) return;
         await fbRequest('/p/' + PEER_ID, 'PUT', {
@@ -1986,10 +1871,9 @@
           clearInterval(state.cloudRelayPollTimer);
           state.p2pConnected = true;
           if (state.partner) state.partner.transport = 'p2p';
-          el.peerTypeTag.textContent = 'P2P ডিরেক্ট (০ ডাটাবেজ)';
-          // Immediately delete temporary signaling node from Firebase (ZERO history / ZERO storage!)
+          el.peerTypeTag.textContent = 'সুরক্ষিত P2P';
           fbRequest('/r/' + roomId, 'DELETE');
-          scheduleCloudPoll(); // Slow down Firebase heartbeat to 15s while chatting P2P!
+          scheduleCloudPoll();
         };
 
         dc.onmessage = (ev) => {
@@ -2029,7 +1913,6 @@
           const pc = new RTCPeerConnection(RTC_CONFIG);
           state.pc = pc;
 
-          // If NAT/firewall blocks P2P after 6.5s, fall back to ephemeral auto-deleting Firebase relay
           state.p2pFallbackTimer = setTimeout(() => {
             if (state.chatActive && state.roomId === roomId && !state.p2pConnected) {
               activateCloudRelayFallback(roomId);
@@ -2047,7 +1930,6 @@
 
             await fbRequest('/r/' + roomId + '/o', 'PUT', pc.localDescription.sdp);
 
-            // Poll briefly for callee's SDP answer
             state.rtcAnswerPollTimer = setInterval(async () => {
               if (!state.chatActive || state.roomId !== roomId || state.p2pConnected) {
                 clearInterval(state.rtcAnswerPollTimer);
@@ -2064,7 +1946,6 @@
           } else {
             pc.ondatachannel = (ev) => wireDataChannel(ev.channel, roomId);
 
-            // Poll briefly for caller's SDP offer
             state.rtcAnswerPollTimer = setInterval(async () => {
               if (!state.chatActive || state.roomId !== roomId || state.p2pConnected) {
                 clearInterval(state.rtcAnswerPollTimer);
@@ -2089,12 +1970,11 @@
         }
       }
 
-      // Ephemeral fallback ONLY if strict network blocks WebRTC (deletes messages right after delivery!)
       function activateCloudRelayFallback(roomId) {
         if (!state.chatActive || state.roomId !== roomId || state.p2pConnected) return;
         clearInterval(state.rtcAnswerPollTimer);
         if (state.partner) state.partner.transport = 'cloud-relay';
-        el.peerTypeTag.textContent = 'ক্লাউড রিলে (অটো-ডিলিট)';
+        el.peerTypeTag.textContent = 'লাইভ';
 
         clearInterval(state.cloudRelayPollTimer);
         state.cloudRelayPollTimer = setInterval(async () => {
@@ -2107,7 +1987,6 @@
 
           const items = Object.entries(inbox).sort((a, b) => (a[1].ts || 0) - (b[1].ts || 0));
           for (const [key, item] of items) {
-            // Delete immediately after reading so ZERO history stays in Firebase!
             fbRequest('/r/' + roomId + '/in/' + PEER_ID + '/' + key, 'DELETE');
             if (!item) continue;
             if (item.k === 'm' && !state.seenMsgIds[item.i]) {
@@ -2130,7 +2009,6 @@
         if (!state.firebaseUrl) return;
         await pushCloudPresence();
 
-        // While actively chatting over WebRTC P2P, skip downloading full presence list frequently!
         if (state.view === 'chat' && state.chatActive && state.p2pConnected) {
           return;
         }
@@ -2146,7 +2024,6 @@
             p.id = pid;
             freshPeers[pid] = p;
           } else if (p && now - (p.t || 0) > 45000) {
-            // Opportunistically clean dead presence nodes so DB stays tiny
             fbRequest('/p/' + pid, 'DELETE');
           }
         });
@@ -2154,7 +2031,6 @@
         updateOnlineCounters(true);
 
         if (state.view === 'connecting') {
-          // 1. Check for incoming invite
           const inv = await fbRequest('/i/' + PEER_ID, 'GET');
           if (inv && inv.r && inv.f && now - (inv.t || 0) < 12000) {
             await fbRequest('/i/' + PEER_ID, 'DELETE');
@@ -2162,7 +2038,6 @@
             return;
           }
 
-          // 2. Match waiting peers with Male <-> Female priority
           const waiting = Object.values(freshPeers).filter((p) => p.id !== PEER_ID && p.s === 1 && p.g);
           if (!waiting.length) return;
 
@@ -2188,8 +2063,6 @@
         }
       }
 
-      // Adaptive polling saves 90%+ Firebase bandwidth:
-      // Searching: 2.2s | Lobby: 5.5s | Chatting via P2P: 15s (tiny 38-byte heartbeat only!)
       function scheduleCloudPoll() {
         clearInterval(state.cloudPollTimer);
         if (!state.firebaseUrl) return;
@@ -2257,9 +2130,9 @@
 
       /* ==================== MATCHING FLOW ==================== */
       const SEARCH_STATUS_LINES = [
-        'অনলাইনে থাকা রিয়েল মানুষের সাথে ম্যাচ খোঁজা হচ্ছে...',
+        'অনলাইনে থাকা সেরা ম্যাচ বাছাই করা হচ্ছে...',
         'পুরুষ ও নারীর অগ্রাধিকার মিলিয়ে দেখা হচ্ছে...',
-        'সরাসরি P2P সংযোগের জন্য সঙ্গী খোঁজা হচ্ছে...'
+        'অচেনা সঙ্গীর সাথে সংযোগ তৈরি হচ্ছে...'
       ];
 
       function clearSearchTimers() {
@@ -2293,7 +2166,7 @@
 
         state.waitingHintTimer = setTimeout(() => {
           if (state.view === 'connecting') el.waitingHint.classList.add('visible');
-        }, 3500);
+        }, 4000);
 
         if (state.firebaseUrl) pollCloudPresenceAndMatch();
         else tryMatchLocalPeers();
@@ -2313,7 +2186,7 @@
         el.partnerName.textContent = 'অচেনা বন্ধু';
         el.partnerGenderTag.className = 'gender-tag ' + partner.gender;
         el.partnerGenderTag.textContent = isFemale ? 'নারী' : 'পুরুষ';
-        el.peerTypeTag.textContent = partner.transport === 'tab' ? 'লাইভ ট্যাব' : 'P2P সংযুক্ত হচ্ছে...';
+        el.peerTypeTag.textContent = 'লাইভ';
         el.partnerStatus.className = 'partner-status';
         el.partnerStatus.textContent = 'অনলাইনে আছে';
 
@@ -2327,7 +2200,7 @@
         el.emojiPopover.classList.remove('open');
 
         appendSystemPill(
-          'কানেক্টেড! একজন ' + (isFemale ? 'নারী' : 'পুরুষ') + ' সঙ্গীর সাথে জিরো-হিস্ট্রি চ্যাট শুরু হয়েছে।',
+          'কানেক্টেড! একজন ' + (isFemale ? 'নারী' : 'পুরুষ') + ' সঙ্গীর সাথে চ্যাট শুরু হয়েছে।',
           true
         );
 
@@ -2453,10 +2326,8 @@
           else if (packet.k === 'r') sendLocal({ type: 'REACTION', roomId: state.roomId, msgId: packet.i, emoji: packet.e });
           else if (packet.k === 'e') sendLocal({ type: 'CHAT_END', roomId: state.roomId });
         } else if (state.p2pConnected && state.dc && state.dc.readyState === 'open') {
-          // 100% Direct WebRTC P2P — ZERO Firebase bytes!
           try { state.dc.send(JSON.stringify(packet)); } catch (e) {}
         } else if (state.firebaseUrl && state.roomId) {
-          // Ephemeral auto-deleted relay fallback (only if P2P still connecting or blocked)
           const key = packet.i || ('ev' + Date.now().toString(36) + Math.random().toString(36).slice(2, 4));
           fbRequest('/r/' + state.roomId + '/in/' + state.partner.id + '/' + key, 'PUT', Object.assign({ ts: Date.now() }, packet));
         }
@@ -2621,45 +2492,14 @@
         }
       });
 
-      function openSettings() {
-        el.firebaseUrlInput.value = state.firebaseUrl;
-        updateSyncBadgeUI();
-        el.settingsScrim.classList.add('open');
-      }
+      function openSettings() { el.settingsScrim.classList.add('open'); }
       function closeSettings() { el.settingsScrim.classList.remove('open'); }
 
       el.settingsBtn.addEventListener('click', openSettings);
       el.onlinePillBtn.addEventListener('click', openSettings);
-      el.syncBadgeBtn.addEventListener('click', openSettings);
       el.closeSettingsBtn.addEventListener('click', closeSettings);
       el.settingsScrim.addEventListener('click', (e) => {
         if (e.target === el.settingsScrim) closeSettings();
-      });
-
-      el.saveDbBtn.addEventListener('click', () => {
-        const cleaned = cleanDbUrl(el.firebaseUrlInput.value);
-        if (cleaned && !/^https:\/\/.+\.firebaseio\.com$|^https:\/\/.+\.firebasedatabase\.app$/i.test(cleaned)) {
-          showToast('সঠিক Firebase Realtime Database HTTPS URL দিন');
-          return;
-        }
-        state.firebaseUrl = cleaned;
-        state.cloudOk = false;
-        try {
-          if (cleaned) localStorage.setItem('adda_firebase_url', cleaned);
-          else localStorage.removeItem('adda_firebase_url');
-        } catch (e) {}
-
-        updateSyncBadgeUI();
-        if (cleaned) {
-          startCloudLoops();
-          showToast('WebRTC + Firebase সিগন্যালিং সংযুক্ত হচ্ছে...');
-        } else {
-          clearInterval(state.cloudPollTimer);
-          closeWebRTC();
-          state.realPeers = {};
-          broadcastLocalPresence();
-          showToast('লোকাল ট্যাব মোডে ফিরে আসা হয়েছে');
-        }
       });
 
       el.soundSwitch.addEventListener('click', () => {
@@ -2684,8 +2524,6 @@
         }
       } catch (e) {}
 
-      el.firebaseUrlInput.value = state.firebaseUrl;
-      updateSyncBadgeUI();
       broadcastLocalPresence();
       updateOnlineCounters(false);
       if (state.firebaseUrl) startCloudLoops();
