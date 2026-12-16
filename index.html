@@ -2733,8 +2733,9 @@
         };
 
         dc.onclose = () => {
-          if (state.chatActive && state.p2pConnected) {
-            handlePartnerLeftRematch('অচেনা বন্ধু চলে গেছেন');
+          state.p2pConnected = false;
+          if (state.chatActive && state.roomId === roomId) {
+            activateCloudRelayFallback(roomId);
           }
         };
       }
@@ -2808,42 +2809,47 @@
         }
       }
 
+      async function pollCloudInboxOnce(roomId) {
+        if (!state.chatActive || !state.firebaseUrl || !roomId || state.roomId !== roomId) return;
+        const inbox = await fbRequest('/r/' + roomId + '/in/' + PEER_ID, 'GET');
+        if (!inbox || typeof inbox !== 'object') return;
+
+        const items = Object.entries(inbox).sort((a, b) => (a[1].ts || 0) - (b[1].ts || 0));
+        for (const [key, item] of items) {
+          fbRequest('/r/' + roomId + '/in/' + PEER_ID + '/' + key, 'DELETE');
+          if (!item) continue;
+          if (item.k === 'm' && !state.seenMsgIds[item.i]) {
+            hidePartnerTyping();
+            appendMessage('them', item.x, item.i, mapIncomingReply(item.q));
+            playTone('recv');
+            notifyMessageSeen(item.i);
+          } else if (item.k === 's') {
+            markMessagesSeenUpTo(item.i);
+          } else if (item.k === 't') {
+            if (item.v) showPartnerTyping();
+            else hidePartnerTyping();
+          } else if (item.k === 'r') {
+            applyReaction(item.i, item.e, false);
+          } else if (item.k === 'e') {
+            handlePartnerLeftRematch('অচেনা বন্ধু চ্যাট ছেড়েছেন');
+          }
+        }
+      }
+
       function activateCloudRelayFallback(roomId) {
         if (!state.chatActive || state.roomId !== roomId || state.p2pConnected) return;
         clearInterval(state.rtcAnswerPollTimer);
         if (state.partner) state.partner.transport = 'cloud-relay';
-        el.peerTypeTag.textContent = 'লাইভ';
 
         clearInterval(state.cloudRelayPollTimer);
-        state.cloudRelayPollTimer = setInterval(async () => {
+        pollCloudInboxOnce(roomId);
+        state.cloudRelayPollTimer = setInterval(() => {
           if (!state.chatActive || state.roomId !== roomId || state.p2pConnected) {
             clearInterval(state.cloudRelayPollTimer);
             return;
           }
-          const inbox = await fbRequest('/r/' + roomId + '/in/' + PEER_ID, 'GET');
-          if (!inbox || typeof inbox !== 'object') return;
-
-          const items = Object.entries(inbox).sort((a, b) => (a[1].ts || 0) - (b[1].ts || 0));
-          for (const [key, item] of items) {
-            fbRequest('/r/' + roomId + '/in/' + PEER_ID + '/' + key, 'DELETE');
-            if (!item) continue;
-            if (item.k === 'm' && !state.seenMsgIds[item.i]) {
-              hidePartnerTyping();
-              appendMessage('them', item.x, item.i, mapIncomingReply(item.q));
-              playTone('recv');
-              notifyMessageSeen(item.i);
-            } else if (item.k === 's') {
-              markMessagesSeenUpTo(item.i);
-            } else if (item.k === 't') {
-              if (item.v) showPartnerTyping();
-              else hidePartnerTyping();
-            } else if (item.k === 'r') {
-              applyReaction(item.i, item.e, false);
-            } else if (item.k === 'e') {
-              handlePartnerLeftRematch('অচেনা বন্ধু চ্যাট ছেড়েছেন');
-            }
-          }
-        }, 950);
+          pollCloudInboxOnce(roomId);
+        }, 1050);
       }
 
       async function pollCloudPresenceAndMatch() {
@@ -3099,8 +3105,8 @@
         }
       }
 
-      const SVG_SENT_TICK = '<svg class="tick-svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg><span>পাঠানো</span>';
-      const SVG_SEEN_TICK = '<svg class="tick-svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 7 17l-5-5"/><path d="m22 10-7.5 7.5L13 16"/></svg><span>সিন</span>';
+      const SVG_SENT_TICK = '<svg class="tick-svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-label="পাঠানো হয়েছে"><polyline points="20 6 9 17 4 12"/></svg>';
+      const SVG_SEEN_TICK = '<svg class="tick-svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.35" stroke-linecap="round" stroke-linejoin="round" aria-label="সিন"><path d="M18 6 7 17l-5-5"/><path d="m22 10-7.5 7.5L13 16"/></svg>';
       const SVG_REPLY_ICON = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 17 4 12 9 7"/><path d="M20 18v-2a4 4 0 0 0-4-4H4"/></svg>';
 
       function mapIncomingReply(q) {
@@ -3386,6 +3392,17 @@
           else if (packet.k === 'e') sendLocal({ type: 'CHAT_END', roomId: state.roomId });
         } else if (state.p2pConnected && state.dc && state.dc.readyState === 'open') {
           try { state.dc.send(JSON.stringify(packet)); } catch (e) {}
+          if (packet.k === 'm' && state.firebaseUrl && state.roomId) {
+            const targetRoom = state.roomId;
+            const targetPartnerId = state.partner.id;
+            const msgId = packet.i;
+            setTimeout(() => {
+              const mObj = state.messages.find((m) => m.id === msgId);
+              if (state.chatActive && state.roomId === targetRoom && mObj && !mObj.seen) {
+                fbRequest('/r/' + targetRoom + '/in/' + targetPartnerId + '/' + msgId, 'PUT', Object.assign({ ts: Date.now() }, packet));
+              }
+            }, 1800);
+          }
         } else if (state.firebaseUrl && state.roomId) {
           const key = packet.i || ('ev' + Date.now().toString(36) + Math.random().toString(36).slice(2, 4));
           fbRequest('/r/' + state.roomId + '/in/' + state.partner.id + '/' + key, 'PUT', Object.assign({ ts: Date.now() }, packet));
@@ -3875,7 +3892,7 @@
           ctx.font = FONT_META;
           ctx.fillStyle = dark ? '#9896A4' : '#6A6978';
           const metaParts = [item.msg.time];
-          if (isMe) metaParts.push(item.msg.seen ? '✓✓ সিন' : '✓ পাঠানো');
+          if (isMe) metaParts.push(item.msg.seen ? '✓✓' : '✓');
           if (item.msg.reaction) metaParts.push(item.msg.reaction);
           const metaStr = metaParts.join('  •  ');
           if (isMe) {
@@ -3908,40 +3925,52 @@
       el.downloadChatBtn.addEventListener('click', () => downloadChatAsPng());
       el.downloadChatDiscBtn.addEventListener('click', () => downloadChatAsPng());
 
-      document.addEventListener('visibilitychange', flushPendingSeenReceipts);
-      window.addEventListener('focus', flushPendingSeenReceipts);
+      function onAppResumeForeground() {
+        if (document.visibilityState !== 'visible') return;
+        flushPendingSeenReceipts();
+        if (state.chatActive && state.roomId && state.firebaseUrl) {
+          pollCloudInboxOnce(state.roomId);
+        }
+      }
+      document.addEventListener('visibilitychange', onAppResumeForeground);
+      window.addEventListener('focus', onAppResumeForeground);
 
       /* ==================== ROCK-SOLID MOBILE KEYBOARD VIEWPORT FIT ==================== */
       const appShellEl = document.querySelector('.app-shell');
+      const isIOSDevice = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
       function syncMobileViewport() {
         if (!appShellEl) return;
-        const vv = window.visualViewport;
-        if (vv && Math.abs(window.innerHeight - vv.height) > 50) {
-          // iOS Safari or browsers where fixed inset:0 does not shrink with keyboard
-          appShellEl.style.height = vv.height + 'px';
-          appShellEl.style.top = vv.offsetTop + 'px';
-          appShellEl.style.bottom = 'auto';
+        if (isIOSDevice && window.visualViewport) {
+          const vv = window.visualViewport;
+          if (Math.abs(window.innerHeight - vv.height) > 50) {
+            appShellEl.style.height = vv.height + 'px';
+            appShellEl.style.top = vv.offsetTop + 'px';
+            appShellEl.style.bottom = 'auto';
+          } else {
+            appShellEl.style.height = '';
+            appShellEl.style.top = '';
+            appShellEl.style.bottom = '';
+          }
         } else {
-          // Android Chrome/Brave (interactive-widget=resizes-content) & closed keyboard: flush full screen
+          // Android Chrome/Brave uses native interactive-widget=resizes-content + fixed inset:0 (zero mid-screen sticking!)
           appShellEl.style.height = '';
           appShellEl.style.top = '';
           appShellEl.style.bottom = '';
         }
         if (state.view === 'chat') scrollMessagesToBottom();
       }
-      if (window.visualViewport) {
+      if (isIOSDevice && window.visualViewport) {
         window.visualViewport.addEventListener('resize', syncMobileViewport);
         window.visualViewport.addEventListener('scroll', syncMobileViewport);
       }
-      window.addEventListener('resize', syncMobileViewport);
+      window.addEventListener('resize', () => {
+        if (state.view === 'chat') scrollMessagesToBottom();
+      });
       el.messageInput.addEventListener('focus', () => {
         setTimeout(() => {
           syncMobileViewport();
           scrollMessagesToBottom();
-        }, 120);
-      });
-      el.messageInput.addEventListener('blur', () => {
-        setTimeout(syncMobileViewport, 150);
+        }, 140);
       });
       syncMobileViewport();
 
