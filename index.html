@@ -1,0 +1,2695 @@
+<!DOCTYPE html>
+<html lang="bn" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>আড্ডা — অচেনা চ্যাট</title>
+  <meta name="description" content="লগইন ও চ্যাট হিস্ট্রি ছাড়াই শুধু পুরুষ বা নারী সিলেক্ট করে অচেনা মানুষের সাথে সরাসরি WebRTC P2P রিয়েল-টাইম চ্যাট করুন।" />
+  <meta name="theme-color" content="#FCFBF8" />
+  <meta property="og:title" content="আড্ডা — অচেনা চ্যাট" />
+  <meta property="og:description" content="এক ট্যাপেই শুরু হোক অচেনা গল্প — সরাসরি P2P রিয়েল-টাইম অ্যানোনিমাস চ্যাট।" />
+  <meta property="og:type" content="website" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='20' fill='%233B55C4'/%3E%3Cpath d='M48 30.8c0 8.5-7.2 15.4-16 15.4-2.5 0-4.9-.5-7-1.5L15 48l3.3-8.6C16.8 37 16 34 16 30.8c0-8.5 7.2-15.4 16-15.4s16 6.9 16 15.4z' fill='%23FFFFFF'/%3E%3Ccircle cx='26' cy='31' r='2.5' fill='%233B55C4'/%3E%3Ccircle cx='32' cy='31' r='2.5' fill='%23C64667'/%3E%3Ccircle cx='38' cy='31' r='2.5' fill='%231B7A6C'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Bengali:wght@400;500;600;700&family=Noto+Serif+Bengali:wght@600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --surface: #FCFBF8;
+      --surface-dim: #F2EFE9;
+      --surface-container-lowest: #FFFFFF;
+      --surface-container-low: #F6F4EE;
+      --surface-container: #EFECE5;
+      --surface-container-high: #E8E4DC;
+      --surface-container-highest: #E0DBD1;
+
+      --on-surface: #1A1B20;
+      --on-surface-variant: #555762;
+      --outline: #828491;
+      --outline-variant: #DCD8CE;
+
+      --primary: #3B55C4;
+      --on-primary: #FFFFFF;
+      --primary-container: #DFE5FF;
+      --on-primary-container: #111F61;
+
+      --secondary: #C64667;
+      --on-secondary: #FFFFFF;
+      --secondary-container: #FFDFE6;
+      --on-secondary-container: #4E0D22;
+
+      --tertiary: #1B7A6C;
+      --on-tertiary: #FFFFFF;
+      --tertiary-container: #CCF2EA;
+      --on-tertiary-container: #06332C;
+
+      --amber: #B46915;
+      --amber-container: #FFECD4;
+      --on-amber-container: #3D2000;
+
+      --error: #BA2D2D;
+      --error-container: #FFDAD6;
+      --on-error-container: #410002;
+
+      --spring-fast-spatial: cubic-bezier(0.42, 1.67, 0.21, 0.90);
+      --spring-default-spatial: cubic-bezier(0.38, 1.21, 0.22, 1.00);
+      --spring-slow-spatial: cubic-bezier(0.39, 1.29, 0.35, 0.98);
+      --spring-fast-effects: cubic-bezier(0.31, 0.94, 0.34, 1.00);
+
+      --radius-xs: 4px;
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 16px;
+      --radius-xl: 20px;
+      --radius-2xl: 28px;
+      --radius-3xl: 32px;
+      --radius-full: 9999px;
+
+      --font-serif: 'Noto Serif Bengali', Georgia, serif;
+      --font-sans: 'Noto Sans Bengali', 'Inter', system-ui, -apple-system, sans-serif;
+    }
+
+    [data-theme="dark"] {
+      --surface: #121318;
+      --surface-dim: #0E0F14;
+      --surface-container-lowest: #0C0D12;
+      --surface-container-low: #1A1C23;
+      --surface-container: #20222B;
+      --surface-container-high: #292C36;
+      --surface-container-highest: #333744;
+
+      --on-surface: #ECEAF0;
+      --on-surface-variant: #B3B6C4;
+      --outline: #7D8191;
+      --outline-variant: #313440;
+
+      --primary: #B4C4FF;
+      --on-primary: #0D1E66;
+      --primary-container: #253C9E;
+      --on-primary-container: #DFE5FF;
+
+      --secondary: #FFB1C3;
+      --on-secondary: #5E1128;
+      --secondary-container: #8A2644;
+      --on-secondary-container: #FFDFE6;
+
+      --tertiary: #7EDAC9;
+      --on-tertiary: #003830;
+      --tertiary-container: #0D574C;
+      --on-tertiary-container: #CCF2EA;
+
+      --amber: #F5BC73;
+      --amber-container: #5C3505;
+      --on-amber-container: #FFECD4;
+
+      --error: #FFB4AB;
+      --error-container: #7D1B1B;
+      --on-error-container: #FFDAD6;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      height: 100%;
+      width: 100%;
+      overflow: hidden;
+      background-color: var(--surface);
+      color: var(--on-surface);
+      font-family: var(--font-sans);
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+      transition: background-color 260ms var(--spring-fast-effects), color 260ms var(--spring-fast-effects);
+    }
+
+    .app-shell {
+      display: flex;
+      flex-direction: column;
+      height: 100dvh;
+      max-width: 760px;
+      margin: 0 auto;
+      background-color: var(--surface);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px 16px;
+      background-color: var(--surface);
+      z-index: 20;
+      flex-shrink: 0;
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .brand-mark {
+      width: 38px;
+      height: 38px;
+      border-radius: 14px;
+      background-color: var(--primary);
+      color: var(--on-primary);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      transition: border-radius 350ms var(--spring-fast-spatial), transform 350ms var(--spring-fast-spatial);
+      cursor: pointer;
+    }
+
+    .brand-mark:active {
+      border-radius: 999px;
+      transform: scale(0.92);
+    }
+
+    .brand-title {
+      font-family: var(--font-serif);
+      font-size: 21px;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+      color: var(--on-surface);
+      line-height: 1.2;
+    }
+
+    .brand-sub {
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--on-surface-variant);
+      display: block;
+      line-height: 1.2;
+    }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .online-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 7px 13px;
+      border-radius: var(--radius-full);
+      background-color: var(--tertiary-container);
+      color: var(--on-tertiary-container);
+      font-size: 13px;
+      font-weight: 600;
+      border: none;
+      cursor: pointer;
+      transition: transform 320ms var(--spring-fast-spatial), border-radius 320ms var(--spring-fast-spatial), background-color 200ms ease;
+    }
+
+    .online-pill:hover { filter: brightness(0.97); }
+    .online-pill:active { transform: scale(0.95); border-radius: var(--radius-md); }
+
+    .pulse-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background-color: var(--tertiary);
+      position: relative;
+      flex-shrink: 0;
+    }
+
+    .pulse-dot::after {
+      content: '';
+      position: absolute;
+      inset: -4px;
+      border-radius: 50%;
+      background-color: var(--tertiary);
+      opacity: 0.35;
+      animation: livePulse 2s cubic-bezier(0.2, 0, 0, 1) infinite;
+    }
+
+    @keyframes livePulse {
+      0% { transform: scale(0.7); opacity: 0.55; }
+      70% { transform: scale(2.1); opacity: 0; }
+      100% { transform: scale(2.1); opacity: 0; }
+    }
+
+    .online-count-num {
+      display: inline-block;
+      font-variant-numeric: tabular-nums;
+      transition: transform 280ms var(--spring-fast-spatial);
+    }
+
+    .online-count-num.bump { transform: scale(1.18); }
+
+    .icon-btn {
+      width: 40px;
+      height: 40px;
+      border-radius: var(--radius-full);
+      border: none;
+      background-color: var(--surface-container);
+      color: var(--on-surface);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      transition: border-radius 320ms var(--spring-fast-spatial), transform 320ms var(--spring-fast-spatial), background-color 180ms ease;
+    }
+
+    .icon-btn:hover { background-color: var(--surface-container-high); }
+    .icon-btn:active { border-radius: var(--radius-md); transform: scale(0.92); }
+
+    .views-stage {
+      flex: 1;
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .view {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(18px) scale(0.985);
+      transition: opacity 320ms var(--spring-fast-effects), transform 440ms var(--spring-default-spatial);
+    }
+
+    .view.active {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translateY(0) scale(1);
+    }
+
+    /* ==================== LOBBY VIEW ==================== */
+    .lobby-view {
+      overflow-y: auto;
+      padding: 12px 20px 28px;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .lobby-inner {
+      width: 100%;
+      max-width: 520px;
+      display: flex;
+      flex-direction: column;
+      gap: 22px;
+    }
+
+    .hero-block {
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 11px;
+    }
+
+    .hero-badge-row {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 14px;
+      border-radius: var(--radius-full);
+      background-color: var(--amber-container);
+      color: var(--on-amber-container);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      border: none;
+      font-family: var(--font-sans);
+      transition: transform 260ms var(--spring-fast-spatial);
+    }
+
+    .hero-badge-row.cloud-connected {
+      background-color: var(--tertiary-container);
+      color: var(--on-tertiary-container);
+    }
+
+    .hero-badge-row:active { transform: scale(0.95); }
+
+    .hero-title {
+      font-family: var(--font-serif);
+      font-size: clamp(28px, 6vw, 40px);
+      font-weight: 800;
+      line-height: 1.28;
+      letter-spacing: -0.015em;
+      color: var(--on-surface);
+    }
+
+    .hero-title span { color: var(--primary); }
+
+    .hero-desc {
+      font-size: 15px;
+      color: var(--on-surface-variant);
+      max-width: 430px;
+      line-height: 1.6;
+    }
+
+    .live-strip {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 3px;
+      border-radius: var(--radius-2xl);
+      overflow: hidden;
+    }
+
+    .stat-cell {
+      background-color: var(--surface-container-low);
+      padding: 12px 10px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .stat-cell:first-child { border-radius: var(--radius-xl) var(--radius-xs) var(--radius-xs) var(--radius-xl); }
+    .stat-cell:last-child { border-radius: var(--radius-xs) var(--radius-xl) var(--radius-xl) var(--radius-xs); }
+
+    .stat-value {
+      font-size: 18px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      line-height: 1.25;
+    }
+
+    .stat-cell.c-total .stat-value { color: var(--tertiary); }
+    .stat-cell.c-male .stat-value { color: var(--primary); }
+    .stat-cell.c-female .stat-value { color: var(--secondary); }
+
+    .stat-label {
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--on-surface-variant);
+    }
+
+    .gender-section {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .gender-prompt {
+      text-align: center;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--on-surface-variant);
+    }
+
+    .gender-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .gender-tile {
+      position: relative;
+      border: none;
+      border-radius: var(--radius-3xl);
+      padding: 26px 18px 22px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+      cursor: pointer;
+      text-align: center;
+      transition: transform 380ms var(--spring-fast-spatial), border-radius 380ms var(--spring-fast-spatial), background-color 220ms ease;
+      overflow: hidden;
+    }
+
+    .gender-tile.male {
+      background-color: var(--primary-container);
+      color: var(--on-primary-container);
+    }
+
+    .gender-tile.female {
+      background-color: var(--secondary-container);
+      color: var(--on-secondary-container);
+    }
+
+    .gender-tile:hover { transform: translateY(-3px); border-radius: 24px; }
+    .gender-tile:active { transform: scale(0.95); border-radius: 44px; }
+
+    .gender-avatar-shape {
+      width: 68px;
+      height: 68px;
+      display: grid;
+      place-items: center;
+      transition: transform 420ms var(--spring-default-spatial), border-radius 420ms var(--spring-default-spatial);
+    }
+
+    .gender-tile.male .gender-avatar-shape {
+      background-color: var(--primary);
+      color: var(--on-primary);
+      border-radius: 24px;
+    }
+
+    .gender-tile.female .gender-avatar-shape {
+      background-color: var(--secondary);
+      color: var(--on-secondary);
+      border-radius: 999px;
+    }
+
+    .gender-tile:hover .gender-avatar-shape { transform: scale(1.08) rotate(-4deg); }
+
+    .gender-name {
+      font-family: var(--font-serif);
+      font-size: 22px;
+      font-weight: 700;
+      line-height: 1.2;
+    }
+
+    .gender-sub {
+      font-size: 12px;
+      font-weight: 600;
+      opacity: 0.82;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px 10px;
+      border-radius: var(--radius-full);
+      background-color: rgba(255, 255, 255, 0.45);
+    }
+
+    [data-theme="dark"] .gender-sub { background-color: rgba(0, 0, 0, 0.22); }
+
+    .priority-note {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 11px 16px;
+      border-radius: var(--radius-xl);
+      background-color: var(--surface-container-low);
+      color: var(--on-surface-variant);
+      font-size: 13px;
+      font-weight: 500;
+      text-align: center;
+    }
+
+    .priority-note svg { color: var(--tertiary); flex-shrink: 0; }
+
+    /* ==================== CONNECTING VIEW ==================== */
+    .connecting-view {
+      justify-content: center;
+      align-items: center;
+      padding: 24px;
+      gap: 24px;
+      text-align: center;
+    }
+
+    .morph-stage {
+      position: relative;
+      width: 144px;
+      height: 144px;
+      display: grid;
+      place-items: center;
+    }
+
+    .morph-ring {
+      position: absolute;
+      inset: 0;
+      border-radius: 42% 58% 62% 38% / 44% 48% 52% 56%;
+      background-color: var(--primary-container);
+      animation: morphBlob 3.6s ease-in-out infinite, slowSpin 10s linear infinite;
+    }
+
+    .morph-ring-2 {
+      position: absolute;
+      inset: 14px;
+      border-radius: 58% 42% 38% 62% / 56% 52% 48% 44%;
+      background-color: var(--secondary-container);
+      opacity: 0.78;
+      animation: morphBlob 2.9s ease-in-out infinite reverse, slowSpin 8s linear infinite reverse;
+    }
+
+    .morph-core {
+      position: relative;
+      width: 74px;
+      height: 74px;
+      border-radius: 26px;
+      background-color: var(--primary);
+      color: var(--on-primary);
+      display: grid;
+      place-items: center;
+      z-index: 2;
+      animation: coreBreathe 1.8s var(--spring-default-spatial) infinite;
+    }
+
+    .morph-core.female-self {
+      background-color: var(--secondary);
+      color: var(--on-secondary);
+    }
+
+    @keyframes morphBlob {
+      0%, 100% { border-radius: 42% 58% 62% 38% / 44% 48% 52% 56%; }
+      33% { border-radius: 64% 36% 44% 56% / 58% 64% 36% 42%; }
+      66% { border-radius: 38% 62% 54% 46% / 36% 44% 56% 64%; }
+    }
+
+    @keyframes slowSpin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    @keyframes coreBreathe {
+      0%, 100% { transform: scale(1); border-radius: 24px; }
+      50% { transform: scale(1.09); border-radius: 999px; }
+    }
+
+    .connecting-text-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      max-width: 380px;
+    }
+
+    .connecting-title {
+      font-family: var(--font-serif);
+      font-size: 24px;
+      font-weight: 700;
+      color: var(--on-surface);
+    }
+
+    .connecting-sub {
+      font-size: 14px;
+      color: var(--on-surface-variant);
+      min-height: 22px;
+      line-height: 1.5;
+    }
+
+    .waiting-hint {
+      max-width: 380px;
+      padding: 12px 16px;
+      border-radius: var(--radius-xl);
+      background-color: var(--surface-container-low);
+      color: var(--on-surface-variant);
+      font-size: 12.5px;
+      line-height: 1.55;
+      display: none;
+    }
+
+    .waiting-hint.visible {
+      display: block;
+      animation: msgIn 300ms var(--spring-default-spatial) both;
+    }
+
+    .self-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 14px;
+      border-radius: var(--radius-full);
+      background-color: var(--surface-container);
+      color: var(--on-surface-variant);
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .btn-tonal {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 12px 24px;
+      border-radius: var(--radius-full);
+      border: none;
+      background-color: var(--surface-container-high);
+      color: var(--on-surface);
+      font-family: var(--font-sans);
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 300ms var(--spring-fast-spatial), border-radius 300ms var(--spring-fast-spatial), background-color 180ms ease;
+    }
+
+    .btn-tonal:hover { background-color: var(--surface-container-highest); }
+    .btn-tonal:active { transform: scale(0.95); border-radius: var(--radius-md); }
+
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 12px 24px;
+      border-radius: var(--radius-full);
+      border: none;
+      background-color: var(--primary);
+      color: var(--on-primary);
+      font-family: var(--font-sans);
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 300ms var(--spring-fast-spatial), border-radius 300ms var(--spring-fast-spatial), filter 180ms ease;
+    }
+
+    .btn-primary:hover { filter: brightness(1.06); }
+    .btn-primary:active { transform: scale(0.95); border-radius: var(--radius-md); }
+
+    /* ==================== CHAT VIEW ==================== */
+    .chat-view { background-color: var(--surface); }
+
+    .partner-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 16px;
+      margin: 0 12px 6px;
+      border-radius: var(--radius-2xl);
+      background-color: var(--surface-container-low);
+      flex-shrink: 0;
+    }
+
+    .partner-info {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      min-width: 0;
+    }
+
+    .partner-avatar {
+      width: 42px;
+      height: 42px;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      font-weight: 700;
+      transition: border-radius 350ms var(--spring-fast-spatial);
+    }
+
+    .partner-avatar.male {
+      border-radius: 15px;
+      background-color: var(--primary-container);
+      color: var(--on-primary-container);
+    }
+
+    .partner-avatar.female {
+      border-radius: 999px;
+      background-color: var(--secondary-container);
+      color: var(--on-secondary-container);
+    }
+
+    .partner-meta { min-width: 0; }
+
+    .partner-name-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .partner-name {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--on-surface);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .gender-tag {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: var(--radius-full);
+    }
+
+    .gender-tag.male { background-color: var(--primary-container); color: var(--on-primary-container); }
+    .gender-tag.female { background-color: var(--secondary-container); color: var(--on-secondary-container); }
+
+    .peer-type-tag {
+      font-size: 10px;
+      font-weight: 600;
+      padding: 2px 7px;
+      border-radius: var(--radius-full);
+      background-color: var(--tertiary-container);
+      color: var(--on-tertiary-container);
+    }
+
+    .partner-status {
+      font-size: 12px;
+      color: var(--on-surface-variant);
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .partner-status.typing { color: var(--tertiary); font-weight: 600; }
+
+    .partner-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .next-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 9px 15px;
+      border-radius: var(--radius-full);
+      border: none;
+      background-color: var(--primary-container);
+      color: var(--on-primary-container);
+      font-family: var(--font-sans);
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 300ms var(--spring-fast-spatial), border-radius 300ms var(--spring-fast-spatial);
+    }
+
+    .next-btn:active { transform: scale(0.94); border-radius: var(--radius-md); }
+
+    .end-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: var(--radius-full);
+      border: none;
+      background-color: var(--error-container);
+      color: var(--on-error-container);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      transition: transform 300ms var(--spring-fast-spatial), border-radius 300ms var(--spring-fast-spatial);
+    }
+
+    .end-btn:active { transform: scale(0.92); border-radius: var(--radius-md); }
+
+    .messages-scroll {
+      flex: 1;
+      overflow-y: auto;
+      padding: 12px 16px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      scroll-behavior: smooth;
+    }
+
+    .system-pill {
+      align-self: center;
+      margin: 8px 0 12px;
+      padding: 7px 14px;
+      border-radius: var(--radius-full);
+      background-color: var(--surface-container-low);
+      color: var(--on-surface-variant);
+      font-size: 12px;
+      font-weight: 500;
+      text-align: center;
+      max-width: 92%;
+      animation: msgIn 340ms var(--spring-default-spatial) both;
+    }
+
+    .system-pill.match-success {
+      background-color: var(--tertiary-container);
+      color: var(--on-tertiary-container);
+      font-weight: 600;
+    }
+
+    .msg-row {
+      display: flex;
+      flex-direction: column;
+      max-width: 82%;
+      margin-top: 8px;
+      position: relative;
+      animation: msgIn 320ms var(--spring-default-spatial) both;
+    }
+
+    .msg-row.grouped { margin-top: 2px; }
+    .msg-row.me { align-self: flex-end; align-items: flex-end; }
+    .msg-row.them { align-self: flex-start; align-items: flex-start; }
+
+    @keyframes msgIn {
+      from { opacity: 0; transform: translateY(10px) scale(0.96); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .msg-bubble {
+      padding: 10px 15px;
+      font-size: 15px;
+      line-height: 1.5;
+      word-wrap: break-word;
+      overflow-wrap: anywhere;
+      cursor: pointer;
+      position: relative;
+      transition: transform 240ms var(--spring-fast-spatial);
+    }
+
+    .msg-bubble:active { transform: scale(0.98); }
+
+    .msg-row.me .msg-bubble {
+      background-color: var(--primary);
+      color: var(--on-primary);
+      border-radius: 20px 20px 6px 20px;
+    }
+
+    .msg-row.me.grouped .msg-bubble { border-top-right-radius: 6px; }
+
+    .msg-row.them .msg-bubble {
+      background-color: var(--surface-container-high);
+      color: var(--on-surface);
+      border-radius: 20px 20px 20px 6px;
+    }
+
+    .msg-row.them.grouped .msg-bubble { border-top-left-radius: 6px; }
+
+    .msg-meta {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 3px;
+      padding: 0 4px;
+      font-size: 10.5px;
+      color: var(--on-surface-variant);
+      opacity: 0.8;
+    }
+
+    .msg-reaction {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1px 7px;
+      border-radius: var(--radius-full);
+      background-color: var(--surface-container);
+      font-size: 13px;
+      margin-top: -8px;
+      z-index: 2;
+      animation: popIn 280ms var(--spring-fast-spatial) both;
+    }
+
+    @keyframes popIn {
+      from { transform: scale(0.4); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
+    }
+
+    .reaction-tray {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px 6px;
+      border-radius: var(--radius-full);
+      background-color: var(--surface-container-highest);
+      margin-top: 4px;
+      animation: popIn 240ms var(--spring-fast-spatial) both;
+    }
+
+    .react-opt {
+      width: 30px;
+      height: 30px;
+      border: none;
+      border-radius: 50%;
+      background: transparent;
+      font-size: 16px;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      transition: transform 200ms var(--spring-fast-spatial), background-color 150ms ease;
+    }
+
+    .react-opt:hover { background-color: var(--surface-container-low); transform: scale(1.2); }
+
+    .typing-row {
+      align-self: flex-start;
+      margin-top: 8px;
+      display: none;
+      align-items: center;
+      gap: 5px;
+      padding: 11px 16px;
+      border-radius: 20px 20px 20px 6px;
+      background-color: var(--surface-container-high);
+    }
+
+    .typing-row.visible { display: inline-flex; animation: msgIn 280ms var(--spring-default-spatial) both; }
+
+    .typing-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background-color: var(--on-surface-variant);
+      animation: dotBounce 1.15s infinite ease-in-out;
+    }
+
+    .typing-dot:nth-child(2) { animation-delay: 0.16s; }
+    .typing-dot:nth-child(3) { animation-delay: 0.32s; }
+
+    @keyframes dotBounce {
+      0%, 80%, 100% { transform: translateY(0); opacity: 0.45; }
+      40% { transform: translateY(-5px); opacity: 1; }
+    }
+
+    .icebreakers {
+      display: flex;
+      gap: 6px;
+      padding: 4px 16px 8px;
+      overflow-x: auto;
+      scrollbar-width: none;
+      flex-shrink: 0;
+    }
+
+    .icebreakers::-webkit-scrollbar { display: none; }
+    .icebreakers.hidden { display: none; }
+
+    .ice-chip {
+      flex-shrink: 0;
+      padding: 7px 13px;
+      border-radius: var(--radius-full);
+      border: none;
+      background-color: var(--surface-container);
+      color: var(--on-surface);
+      font-family: var(--font-sans);
+      font-size: 12.5px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: transform 260ms var(--spring-fast-spatial), background-color 160ms ease;
+    }
+
+    .ice-chip:hover { background-color: var(--primary-container); color: var(--on-primary-container); }
+    .ice-chip:active { transform: scale(0.94); }
+
+    .disconnected-panel {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+      padding: 18px 16px;
+      margin: 0 16px 14px;
+      border-radius: var(--radius-2xl);
+      background-color: var(--surface-container-low);
+      text-align: center;
+      flex-shrink: 0;
+      animation: msgIn 340ms var(--spring-default-spatial) both;
+    }
+
+    .disconnected-panel.visible { display: flex; }
+
+    .disconnected-title {
+      font-family: var(--font-serif);
+      font-size: 17px;
+      font-weight: 700;
+      color: var(--on-surface);
+    }
+
+    .disconnected-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    .composer-wrap {
+      padding: 6px 14px 14px;
+      background-color: var(--surface);
+      flex-shrink: 0;
+      position: relative;
+    }
+
+    .composer-wrap.hidden { display: none; }
+
+    .emoji-popover {
+      position: absolute;
+      bottom: 72px;
+      left: 16px;
+      display: none;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 4px;
+      padding: 10px;
+      border-radius: var(--radius-2xl);
+      background-color: var(--surface-container-highest);
+      z-index: 30;
+      animation: popIn 240ms var(--spring-fast-spatial) both;
+    }
+
+    .emoji-popover.open { display: grid; }
+
+    .emoji-item {
+      width: 36px;
+      height: 36px;
+      border: none;
+      border-radius: var(--radius-md);
+      background: transparent;
+      font-size: 20px;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      transition: transform 200ms var(--spring-fast-spatial), background-color 150ms ease;
+    }
+
+    .emoji-item:hover { background-color: var(--surface-container-low); transform: scale(1.15); }
+
+    .composer-pill {
+      display: flex;
+      align-items: flex-end;
+      gap: 8px;
+      padding: 6px 6px 6px 8px;
+      border-radius: 28px;
+      background-color: var(--surface-container);
+      transition: background-color 200ms ease;
+    }
+
+    .composer-pill:focus-within { background-color: var(--surface-container-high); }
+
+    .composer-icon-btn {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      border: none;
+      background: transparent;
+      color: var(--on-surface-variant);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: background-color 160ms ease, transform 240ms var(--spring-fast-spatial);
+    }
+
+    .composer-icon-btn:hover { background-color: var(--surface-container-highest); color: var(--on-surface); }
+
+    .composer-input {
+      flex: 1;
+      border: none;
+      outline: none;
+      background: transparent;
+      color: var(--on-surface);
+      font-family: var(--font-sans);
+      font-size: 15px;
+      line-height: 1.45;
+      padding: 9px 4px;
+      resize: none;
+      max-height: 112px;
+      min-height: 40px;
+    }
+
+    .composer-input::placeholder { color: var(--on-surface-variant); }
+
+    .send-fab {
+      width: 42px;
+      height: 42px;
+      border-radius: 16px;
+      border: none;
+      background-color: var(--primary);
+      color: var(--on-primary);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: border-radius 320ms var(--spring-fast-spatial), transform 320ms var(--spring-fast-spatial), opacity 180ms ease;
+    }
+
+    .send-fab:disabled { opacity: 0.4; cursor: not-allowed; }
+    .send-fab:not(:disabled):active { border-radius: 999px; transform: scale(0.88); }
+
+    /* ==================== MODAL SHEET ==================== */
+    .scrim {
+      position: fixed;
+      inset: 0;
+      background-color: rgba(15, 17, 23, 0.36);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 240ms ease;
+      z-index: 40;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+    }
+
+    .scrim.open { opacity: 1; pointer-events: auto; }
+
+    .sheet {
+      width: 100%;
+      max-width: 520px;
+      background-color: var(--surface);
+      border-radius: 32px 32px 0 0;
+      padding: 14px 20px 26px;
+      transform: translateY(100%);
+      transition: transform 380ms var(--spring-default-spatial);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      max-height: 88dvh;
+      overflow-y: auto;
+    }
+
+    .scrim.open .sheet { transform: translateY(0); }
+
+    .sheet-handle {
+      width: 36px;
+      height: 4px;
+      border-radius: 999px;
+      background-color: var(--outline-variant);
+      align-self: center;
+    }
+
+    .sheet-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .sheet-title { font-family: var(--font-serif); font-size: 20px; font-weight: 700; }
+
+    .segmented-list {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      border-radius: var(--radius-2xl);
+      overflow: hidden;
+    }
+
+    .seg-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px 16px;
+      background-color: var(--surface-container-low);
+    }
+
+    .seg-item.col { flex-direction: column; align-items: stretch; gap: 10px; }
+    .seg-item:first-child { border-radius: var(--radius-xl) var(--radius-xl) var(--radius-xs) var(--radius-xs); }
+    .seg-item:last-child { border-radius: var(--radius-xs) var(--radius-xs) var(--radius-xl) var(--radius-xl); }
+    .seg-item:only-child { border-radius: var(--radius-xl); }
+
+    .seg-title { font-size: 14px; font-weight: 600; color: var(--on-surface); }
+    .seg-desc { font-size: 12px; color: var(--on-surface-variant); margin-top: 2px; line-height: 1.5; }
+
+    .db-input-row { display: flex; gap: 8px; width: 100%; }
+
+    .db-input {
+      flex: 1;
+      border: none;
+      outline: none;
+      border-radius: var(--radius-lg);
+      background-color: var(--surface-container-high);
+      color: var(--on-surface);
+      padding: 10px 12px;
+      font-family: 'Inter', monospace;
+      font-size: 12.5px;
+    }
+
+    .db-input::placeholder { color: var(--on-surface-variant); }
+
+    .db-save-btn {
+      padding: 10px 16px;
+      border-radius: var(--radius-lg);
+      border: none;
+      background-color: var(--primary);
+      color: var(--on-primary);
+      font-family: var(--font-sans);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: transform 240ms var(--spring-fast-spatial);
+    }
+
+    .db-save-btn:active { transform: scale(0.94); }
+
+    .db-status-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: var(--radius-full);
+      font-size: 11.5px;
+      font-weight: 600;
+      background-color: var(--amber-container);
+      color: var(--on-amber-container);
+      align-self: flex-start;
+    }
+
+    .db-status-chip.live {
+      background-color: var(--tertiary-container);
+      color: var(--on-tertiary-container);
+    }
+
+    .m3-switch {
+      width: 50px;
+      height: 30px;
+      border-radius: 999px;
+      border: none;
+      background-color: var(--surface-container-highest);
+      position: relative;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: background-color 220ms ease;
+    }
+
+    .m3-switch::after {
+      content: '';
+      position: absolute;
+      top: 4px;
+      left: 4px;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background-color: var(--on-surface-variant);
+      transition: transform 320ms var(--spring-fast-spatial), background-color 220ms ease;
+    }
+
+    .m3-switch.on { background-color: var(--primary); }
+    .m3-switch.on::after { transform: translateX(20px); background-color: var(--on-primary); }
+
+    .toast {
+      position: fixed;
+      top: 68px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-16px);
+      padding: 10px 18px;
+      border-radius: var(--radius-full);
+      background-color: var(--on-surface);
+      color: var(--surface);
+      font-size: 13px;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      z-index: 60;
+      transition: opacity 220ms ease, transform 340ms var(--spring-fast-spatial);
+      white-space: nowrap;
+      max-width: 90vw;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    @media (max-width: 440px) {
+      .gender-grid { gap: 10px; }
+      .gender-tile { padding: 22px 12px 18px; border-radius: 26px; }
+      .brand-sub { display: none; }
+      .partner-bar { margin: 0 8px 4px; padding: 9px 12px; }
+      .next-btn span { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="top-bar">
+      <div class="brand-group">
+        <div class="brand-mark" id="brandHomeBtn" title="হোমে ফিরুন">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/>
+          </svg>
+        </div>
+        <div>
+          <div class="brand-title">আড্ডা</div>
+          <span class="brand-sub">WebRTC P2P অচেনা চ্যাট • ০ হিস্ট্রি</span>
+        </div>
+      </div>
+
+      <div class="top-actions">
+        <button class="online-pill" id="onlinePillBtn" type="button" title="লাইভ অনলাইন স্ট্যাটাস ও ডাটাবেজ সেটিংস">
+          <span class="pulse-dot"></span>
+          <span class="online-count-num" id="topOnlineCount">১</span>
+          <span>অনলাইন</span>
+        </button>
+        <button class="icon-btn" id="settingsBtn" type="button" aria-label="সেটিংস">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="3"/>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <main class="views-stage">
+      <!-- 1. LOBBY VIEW -->
+      <section class="view lobby-view active" id="lobbyView">
+        <div class="lobby-inner">
+          <div class="hero-block">
+            <button class="hero-badge-row" id="syncBadgeBtn" type="button" title="ডাটাবেজ সংযোগ সেটআপ করুন">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+              <span id="syncBadgeText">লোকাল ট্যাব সিঙ্ক • WebRTC + Firebase যুক্ত করুন</span>
+            </button>
+            <h1 class="hero-title">এক ট্যাপেই শুরু হোক <span>অচেনা গল্প</span></h1>
+            <p class="hero-desc">কোনো চ্যাট হিস্ট্রি সেভ হয় না—সরাসরি WebRTC P2P সংযোগে দুজনের ফোনে রিয়েল-টাইম চ্যাট চলে, তাই ফ্রি ডাটাবেজেই শত শত ইউজার চলতে পারে।</p>
+          </div>
+
+          <div class="live-strip">
+            <div class="stat-cell c-total">
+              <span class="stat-value" id="statTotal">১</span>
+              <span class="stat-label">আসল অনলাইন</span>
+            </div>
+            <div class="stat-cell c-male">
+              <span class="stat-value" id="statMale">০</span>
+              <span class="stat-label">পুরুষ সক্রিয়</span>
+            </div>
+            <div class="stat-cell c-female">
+              <span class="stat-value" id="statFemale">০</span>
+              <span class="stat-label">নারী সক্রিয়</span>
+            </div>
+          </div>
+
+          <div class="gender-section">
+            <div class="gender-prompt">আপনি কে? সিলেক্ট করলেই অটো কানেক্ট হবে</div>
+            <div class="gender-grid">
+              <button class="gender-tile male" id="selectMaleBtn" type="button">
+                <div class="gender-avatar-shape">
+                  <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="10" cy="14" r="5"/>
+                    <path d="M19 5l-5.4 5.4"/>
+                    <path d="M15 5h4v4"/>
+                  </svg>
+                </div>
+                <span class="gender-name">পুরুষ</span>
+                <span class="gender-sub">Male • চ্যাট শুরু</span>
+              </button>
+
+              <button class="gender-tile female" id="selectFemaleBtn" type="button">
+                <div class="gender-avatar-shape">
+                  <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="12" cy="9" r="5"/>
+                    <path d="M12 14v7"/>
+                    <path d="M9 18h6"/>
+                  </svg>
+                </div>
+                <span class="gender-name">নারী</span>
+                <span class="gender-sub">Female • চ্যাট শুরু</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="priority-note">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+            </svg>
+            <span>জিরো হিস্ট্রি P2P: ম্যাচ হলেই মেসেজ সরাসরি ফোনে-ফোনে যাবে, ডাটাবেজ থেকে সিগন্যাল মুছে যাবে</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. CONNECTING VIEW -->
+      <section class="view connecting-view" id="connectingView">
+        <div class="morph-stage">
+          <div class="morph-ring"></div>
+          <div class="morph-ring-2"></div>
+          <div class="morph-core" id="connectingCore">
+            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+              <circle cx="9" cy="7" r="4"/>
+              <path d="M23 21v-2a4 4 0 0 0-3-3.87"/>
+              <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+            </svg>
+          </div>
+        </div>
+
+        <div class="connecting-text-wrap">
+          <h2 class="connecting-title">সঙ্গী খোঁজা হচ্ছে...</h2>
+          <p class="connecting-sub" id="connectingStatusText">অনলাইনে থাকা রিয়েল মানুষের জন্য অপেক্ষা করা হচ্ছে...</p>
+        </div>
+
+        <div class="waiting-hint" id="waitingHint">
+          এখন শুধু আপনিই অনলাইনে আছেন। পরীক্ষা করতে এই পেজটি আরেকটি ট্যাবে খুলুন, অথবা আলাদা ডিভাইস থেকে চ্যাট করতে সেটিংস থেকে আপনার ফ্রি Firebase URL যুক্ত করুন।
+        </div>
+
+        <div class="self-chip" id="selfGenderChip">আপনার পরিচয়: পুরুষ</div>
+
+        <button class="btn-tonal" id="cancelSearchBtn" type="button">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+          <span>বাতিল করুন</span>
+        </button>
+      </section>
+
+      <!-- 3. CHAT VIEW -->
+      <section class="view chat-view" id="chatView">
+        <div class="partner-bar">
+          <div class="partner-info">
+            <div class="partner-avatar female" id="partnerAvatar">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+            </div>
+            <div class="partner-meta">
+              <div class="partner-name-row">
+                <span class="partner-name" id="partnerName">অচেনা বন্ধু</span>
+                <span class="gender-tag female" id="partnerGenderTag">নারী</span>
+                <span class="peer-type-tag" id="peerTypeTag">P2P ডিরেক্ট</span>
+              </div>
+              <div class="partner-status" id="partnerStatus">অনলাইনে আছে</div>
+            </div>
+          </div>
+
+          <div class="partner-actions">
+            <button class="next-btn" id="nextStrangerBtn" type="button" title="পরবর্তী অচেনা মানুষের সাথে কানেক্ট করুন">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><polyline points="13 17 18 12 13 7"/><polyline points="6 17 11 12 6 7"/></svg>
+              <span>পরবর্তী</span>
+            </button>
+            <button class="end-btn" id="endChatBtn" type="button" aria-label="চ্যাট শেষ করুন" title="চ্যাট শেষ করুন">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <div class="messages-scroll" id="messagesList"></div>
+
+        <div class="icebreakers" id="icebreakersRow">
+          <button class="ice-chip" type="button" data-msg="হাই! কেমন আছো?">হাই! কেমন আছো?</button>
+          <button class="ice-chip" type="button" data-msg="কোথা থেকে বলছো?">কোথা থেকে বলছো?</button>
+          <button class="ice-chip" type="button" data-msg="আজকের দিনটা কেমন কাটছে?">আজকের দিনটা কেমন কাটছে?</button>
+          <button class="ice-chip" type="button" data-msg="ফ্রি সময়ে কী করতে ভালো লাগে?">ফ্রি সময়ে কী করতে ভালো লাগে?</button>
+        </div>
+
+        <div class="disconnected-panel" id="disconnectedPanel">
+          <div class="disconnected-title" id="disconnectedTitle">চ্যাটটি শেষ হয়েছে</div>
+          <div class="disconnected-actions">
+            <button class="btn-primary" id="findNewBtn" type="button">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+              <span>নতুন সঙ্গী খুঁজুন</span>
+            </button>
+            <button class="btn-tonal" id="changeGenderBtn" type="button">জেন্ডার বদলান</button>
+          </div>
+        </div>
+
+        <div class="composer-wrap" id="composerWrap">
+          <div class="emoji-popover" id="emojiPopover">
+            <button class="emoji-item" type="button">😊</button>
+            <button class="emoji-item" type="button">😂</button>
+            <button class="emoji-item" type="button">❤️</button>
+            <button class="emoji-item" type="button">👋</button>
+            <button class="emoji-item" type="button">✨</button>
+            <button class="emoji-item" type="button">🔥</button>
+            <button class="emoji-item" type="button">😍</button>
+            <button class="emoji-item" type="button">🤔</button>
+            <button class="emoji-item" type="button">😅</button>
+            <button class="emoji-item" type="button">🙌</button>
+            <button class="emoji-item" type="button">☕</button>
+            <button class="emoji-item" type="button">🎵</button>
+          </div>
+          <div class="composer-pill">
+            <button class="composer-icon-btn" id="emojiToggleBtn" type="button" aria-label="ইমোজি">
+              <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="10"/>
+                <path d="M8 14s1.5 2 4 2 4-2 4-2"/>
+                <line x1="9" y1="9" x2="9.01" y2="9"/>
+                <line x1="15" y1="9" x2="15.01" y2="9"/>
+              </svg>
+            </button>
+            <textarea class="composer-input" id="messageInput" rows="1" placeholder="মেসেজ লিখুন..."></textarea>
+            <button class="send-fab" id="sendBtn" type="button" disabled aria-label="পাঠান">
+              <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="22" y1="2" x2="11" y2="13"/>
+                <polygon points="22 2 15 22 11 13 2 9 22 2"/>
+              </svg>
+            </button>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Settings & Ultra-Low-Bandwidth WebRTC + Firebase Sheet -->
+  <div class="scrim" id="settingsScrim">
+    <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+      <div class="sheet-handle"></div>
+      <div class="sheet-header">
+        <h3 class="sheet-title" id="sheetTitle">WebRTC ও ডাটাবেজ সেটিংস</h3>
+        <button class="icon-btn" id="closeSettingsBtn" type="button" aria-label="বন্ধ করুন">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+
+      <div class="segmented-list">
+        <div class="seg-item col">
+          <div>
+            <div class="seg-title">WebRTC P2P + Firebase সিগন্যালিং (০ হিস্ট্রি)</div>
+            <div class="seg-desc">Firebase শুধু প্রথম ২–৩ সেকেন্ড ম্যাচ করিয়ে দেয়; এরপর মেসেজ সরাসরি WebRTC দিয়ে ফোনে-ফোনে যায় এবং সিগন্যাল অটো মুছে যায়। ফলে ফ্রি প্ল্যানেই খুব কম ডেটায় বহু ইউজার চলে।</div>
+          </div>
+          <span class="db-status-chip" id="dbStatusChip">লোকাল ব্রাউজার মোড (একই ব্রাউজারের ট্যাব সিঙ্ক)</span>
+          <div class="db-input-row">
+            <input class="db-input" id="firebaseUrlInput" type="url" placeholder="https://your-app-default-rtdb.firebaseio.com" />
+            <button class="db-save-btn" id="saveDbBtn" type="button">সংযুক্ত</button>
+          </div>
+        </div>
+
+        <div class="seg-item">
+          <div>
+            <div class="seg-title">বর্তমানে আসল অনলাইন</div>
+            <div class="seg-desc">কোনো ফেক সংখ্যা নেই — শুধু সক্রিয় ইউজাররাই গণনা হচ্ছে</div>
+          </div>
+          <strong style="color: var(--tertiary); font-size: 16px;" id="realTabCountLabel">১</strong>
+        </div>
+
+        <div class="seg-item">
+          <div>
+            <div class="seg-title">সাউন্ড ইফেক্ট</div>
+            <div class="seg-desc">ম্যাচ হলে ও মেসেজ এলে হালকা টোন বাজবে</div>
+          </div>
+          <button class="m3-switch on" id="soundSwitch" type="button" aria-label="সাউন্ড টগল"></button>
+        </div>
+
+        <div class="seg-item">
+          <div>
+            <div class="seg-title">ডার্ক থিম</div>
+            <div class="seg-desc">রাতের ব্যবহারের জন্য আরামদায়ক ডার্ক মোড</div>
+          </div>
+          <button class="m3-switch" id="themeSwitch" type="button" aria-label="ডার্ক থিম টগল"></button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toastEl"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      /* ============================================================================
+         GITHUB PAGES-এ লাইভ করার আগে নিচের লাইনে আপনার ফ্রি Firebase RTDB URL দিন।
+         উদাহরণ: const DEFAULT_FIREBASE_DB_URL = "https://adda-chat-default-rtdb.asia-southeast1.firebasedatabase.app";
+         WebRTC P2P চালু থাকায় ম্যাচ হওয়ার পর চ্যাট মেসেজে Firebase-এর ০ বাইট খরচ হবে!
+      ============================================================================ */
+      const DEFAULT_FIREBASE_DB_URL = '';
+
+      const RTC_CONFIG = {
+        iceServers: [
+          { urls: 'stun:stun.l.google.com:19302' },
+          { urls: 'stun:stun1.l.google.com:19302' }
+        ]
+      };
+
+      const BN_DIGITS = ['০', '১', '২', '৩', '৪', '৫', '৬', '৭', '৮', '৯'];
+      function toBn(num) {
+        return String(num).replace(/\d/g, (d) => BN_DIGITS[Number(d)]);
+      }
+
+      function formatTimeBn(date) {
+        let h = date.getHours();
+        const m = String(date.getMinutes()).padStart(2, '0');
+        const period = h >= 12 ? 'PM' : 'AM';
+        h = h % 12 || 12;
+        return toBn(h) + ':' + toBn(m) + ' ' + period;
+      }
+
+      let audioCtx = null;
+      function playTone(type) {
+        if (!state.soundEnabled) return;
+        try {
+          if (!audioCtx) {
+            const Ctx = window.AudioContext || window.webkitAudioContext;
+            if (!Ctx) return;
+            audioCtx = new Ctx();
+          }
+          if (audioCtx.state === 'suspended') audioCtx.resume();
+          const now = audioCtx.currentTime;
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+
+          if (type === 'match') {
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(523.25, now);
+            osc.frequency.exponentialRampToValueAtTime(783.99, now + 0.14);
+            gain.gain.setValueAtTime(0.08, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.28);
+            osc.start(now);
+            osc.stop(now + 0.3);
+          } else if (type === 'recv') {
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(620, now);
+            osc.frequency.exponentialRampToValueAtTime(740, now + 0.08);
+            gain.gain.setValueAtTime(0.05, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
+            osc.start(now);
+            osc.stop(now + 0.15);
+          } else if (type === 'send') {
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(440, now);
+            osc.frequency.exponentialRampToValueAtTime(560, now + 0.06);
+            gain.gain.setValueAtTime(0.04, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.1);
+            osc.start(now);
+            osc.stop(now + 0.11);
+          } else if (type === 'leave') {
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(420, now);
+            osc.frequency.exponentialRampToValueAtTime(280, now + 0.16);
+            gain.gain.setValueAtTime(0.05, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.2);
+            osc.start(now);
+            osc.stop(now + 0.22);
+          }
+        } catch (e) {}
+      }
+
+      function haptic(ms) {
+        try {
+          if (navigator.vibrate) navigator.vibrate(ms || 12);
+        } catch (e) {}
+      }
+
+      const PEER_ID = 'p' + Math.random().toString(36).slice(2, 8) + Date.now().toString(36).slice(-4);
+      const CHANNEL_NAME = 'adda_p2p_chat_v3';
+
+      let savedDbUrl = '';
+      try {
+        savedDbUrl = localStorage.getItem('adda_firebase_url') || '';
+      } catch (e) {}
+
+      function cleanDbUrl(url) {
+        return (url || '').trim().replace(/\/+$/, '');
+      }
+
+      const state = {
+        view: 'lobby',
+        myGender: null,
+        searchStartedAt: 0,
+        firebaseUrl: cleanDbUrl(DEFAULT_FIREBASE_DB_URL || savedDbUrl),
+        cloudOk: false,
+        soundEnabled: true,
+        darkMode: false,
+
+        roomId: null,
+        partner: null, // { id, gender, transport: 'p2p' | 'cloud-relay' | 'tab', isInitiator }
+        chatActive: false,
+        messages: [],
+        seenMsgIds: {},
+        activeReactionMsgId: null,
+
+        // WebRTC handles
+        pc: null,
+        dc: null,
+        p2pConnected: false,
+        p2pFallbackTimer: null,
+        rtcAnswerPollTimer: null,
+
+        realPeers: {},
+
+        statusRotateTimer: null,
+        waitingHintTimer: null,
+        typingSendTimer: null,
+        partnerTypingClearTimer: null,
+        cloudPollTimer: null,
+        cloudRelayPollTimer: null
+      };
+
+      const el = {
+        topOnlineCount: document.getElementById('topOnlineCount'),
+        statTotal: document.getElementById('statTotal'),
+        statMale: document.getElementById('statMale'),
+        statFemale: document.getElementById('statFemale'),
+        realTabCountLabel: document.getElementById('realTabCountLabel'),
+
+        lobbyView: document.getElementById('lobbyView'),
+        connectingView: document.getElementById('connectingView'),
+        chatView: document.getElementById('chatView'),
+
+        brandHomeBtn: document.getElementById('brandHomeBtn'),
+        onlinePillBtn: document.getElementById('onlinePillBtn'),
+        settingsBtn: document.getElementById('settingsBtn'),
+        syncBadgeBtn: document.getElementById('syncBadgeBtn'),
+        syncBadgeText: document.getElementById('syncBadgeText'),
+
+        selectMaleBtn: document.getElementById('selectMaleBtn'),
+        selectFemaleBtn: document.getElementById('selectFemaleBtn'),
+
+        connectingCore: document.getElementById('connectingCore'),
+        connectingStatusText: document.getElementById('connectingStatusText'),
+        waitingHint: document.getElementById('waitingHint'),
+        selfGenderChip: document.getElementById('selfGenderChip'),
+        cancelSearchBtn: document.getElementById('cancelSearchBtn'),
+
+        partnerAvatar: document.getElementById('partnerAvatar'),
+        partnerName: document.getElementById('partnerName'),
+        partnerGenderTag: document.getElementById('partnerGenderTag'),
+        peerTypeTag: document.getElementById('peerTypeTag'),
+        partnerStatus: document.getElementById('partnerStatus'),
+        nextStrangerBtn: document.getElementById('nextStrangerBtn'),
+        endChatBtn: document.getElementById('endChatBtn'),
+
+        messagesList: document.getElementById('messagesList'),
+        icebreakersRow: document.getElementById('icebreakersRow'),
+        disconnectedPanel: document.getElementById('disconnectedPanel'),
+        disconnectedTitle: document.getElementById('disconnectedTitle'),
+        findNewBtn: document.getElementById('findNewBtn'),
+        changeGenderBtn: document.getElementById('changeGenderBtn'),
+
+        composerWrap: document.getElementById('composerWrap'),
+        emojiToggleBtn: document.getElementById('emojiToggleBtn'),
+        emojiPopover: document.getElementById('emojiPopover'),
+        messageInput: document.getElementById('messageInput'),
+        sendBtn: document.getElementById('sendBtn'),
+
+        settingsScrim: document.getElementById('settingsScrim'),
+        closeSettingsBtn: document.getElementById('closeSettingsBtn'),
+        firebaseUrlInput: document.getElementById('firebaseUrlInput'),
+        saveDbBtn: document.getElementById('saveDbBtn'),
+        dbStatusChip: document.getElementById('dbStatusChip'),
+        soundSwitch: document.getElementById('soundSwitch'),
+        themeSwitch: document.getElementById('themeSwitch'),
+        toastEl: document.getElementById('toastEl')
+      };
+
+      let toastTimeout = null;
+      function showToast(msg) {
+        el.toastEl.textContent = msg;
+        el.toastEl.classList.add('show');
+        clearTimeout(toastTimeout);
+        toastTimeout = setTimeout(() => el.toastEl.classList.remove('show'), 2800);
+      }
+
+      function switchView(name) {
+        state.view = name;
+        el.lobbyView.classList.toggle('active', name === 'lobby');
+        el.connectingView.classList.toggle('active', name === 'connecting');
+        el.chatView.classList.toggle('active', name === 'chat');
+        broadcastLocalPresence();
+        if (state.firebaseUrl) {
+          pushCloudPresence();
+          scheduleCloudPoll();
+        }
+      }
+
+      function updateSyncBadgeUI() {
+        if (state.firebaseUrl && state.cloudOk) {
+          el.syncBadgeBtn.classList.add('cloud-connected');
+          el.syncBadgeText.textContent = 'WebRTC P2P + Firebase সক্রিয় (০ হিস্ট্রি)';
+          el.dbStatusChip.classList.add('live');
+          el.dbStatusChip.textContent = 'লাইভ: WebRTC P2P + আল্ট্রা-লাইট Firebase সিগন্যালিং';
+        } else if (state.firebaseUrl) {
+          el.syncBadgeBtn.classList.remove('cloud-connected');
+          el.syncBadgeText.textContent = 'ডাটাবেজে সংযোগ চেষ্টা চলছে...';
+          el.dbStatusChip.classList.remove('live');
+          el.dbStatusChip.textContent = 'Firebase URL যাচাই করা হচ্ছে...';
+        } else {
+          el.syncBadgeBtn.classList.remove('cloud-connected');
+          el.syncBadgeText.textContent = 'লোকাল ট্যাব সিঙ্ক • WebRTC + Firebase যুক্ত করুন';
+          el.dbStatusChip.classList.remove('live');
+          el.dbStatusChip.textContent = 'লোকাল মোড (একাধিক ডিভাইসের জন্য Firebase URL দিন)';
+        }
+      }
+
+      let prevRenderedTotal = 0;
+      function updateOnlineCounters(animateBump) {
+        const peers = Object.values(state.realPeers);
+        const total = Math.max(1, peers.length);
+
+        let maleCount = 0;
+        let femaleCount = 0;
+        peers.forEach((p) => {
+          if (p.g === 'm' || p.gender === 'male') maleCount++;
+          else if (p.g === 'f' || p.gender === 'female') femaleCount++;
+        });
+
+        el.topOnlineCount.textContent = toBn(total);
+        el.statTotal.textContent = toBn(total);
+        el.statMale.textContent = toBn(maleCount);
+        el.statFemale.textContent = toBn(femaleCount);
+        el.realTabCountLabel.textContent = toBn(total);
+
+        if (animateBump && total !== prevRenderedTotal) {
+          el.topOnlineCount.classList.remove('bump');
+          void el.topOnlineCount.offsetWidth;
+          el.topOnlineCount.classList.add('bump');
+          setTimeout(() => el.topOnlineCount.classList.remove('bump'), 280);
+        }
+        prevRenderedTotal = total;
+      }
+
+      function getMyStatusCode() {
+        // 0 = lobby, 1 = searching, 2 = chatting
+        if (state.view === 'connecting') return 1;
+        if (state.view === 'chat' && state.chatActive) return 2;
+        return 0;
+      }
+
+      function genderShort(g) {
+        return g === 'male' ? 'm' : (g === 'female' ? 'f' : '');
+      }
+
+      function genderFull(code) {
+        return code === 'm' ? 'male' : (code === 'f' ? 'female' : null);
+      }
+
+      /* ==================== TRANSPORT 1: LOCAL MULTI-TAB ==================== */
+      let bc = null;
+      try {
+        if (typeof BroadcastChannel !== 'undefined') {
+          bc = new BroadcastChannel(CHANNEL_NAME);
+          bc.onmessage = (event) => handleLocalMessage(event.data);
+        }
+      } catch (e) {
+        bc = null;
+      }
+
+      function sendLocal(payload) {
+        if (!bc) return;
+        try {
+          bc.postMessage(Object.assign({ from: PEER_ID, ts: Date.now() }, payload));
+        } catch (e) {}
+      }
+
+      function broadcastLocalPresence() {
+        const myObj = {
+          id: PEER_ID,
+          g: genderShort(state.myGender),
+          s: getMyStatusCode(),
+          w: state.searchStartedAt,
+          t: Date.now()
+        };
+        state.realPeers[PEER_ID] = myObj;
+        sendLocal({ type: 'PRESENCE', p: myObj });
+        updateOnlineCounters(false);
+      }
+
+      function handleLocalMessage(data) {
+        if (!data || data.from === PEER_ID) return;
+
+        if (data.type === 'PRESENCE' && data.p) {
+          state.realPeers[data.from] = data.p;
+          updateOnlineCounters(true);
+          if (state.view === 'connecting' && !state.firebaseUrl) tryMatchLocalPeers();
+        } else if (data.type === 'LEAVE') {
+          delete state.realPeers[data.from];
+          if (state.chatActive && state.partner && state.partner.transport === 'tab' && state.partner.id === data.from) {
+            handlePartnerDisconnected('অচেনা বন্ধু চলে গেছেন');
+          }
+          updateOnlineCounters(true);
+        } else if (data.type === 'MATCH_OFFER' && data.to === PEER_ID) {
+          if (state.view === 'connecting') {
+            sendLocal({ type: 'MATCH_ACCEPT', to: data.from, roomId: data.roomId, gender: state.myGender });
+            enterChatRoom({ id: data.from, gender: data.gender, transport: 'tab', isInitiator: false }, data.roomId);
+          }
+        } else if (data.type === 'MATCH_ACCEPT' && data.to === PEER_ID) {
+          if (state.view === 'connecting') {
+            enterChatRoom({ id: data.from, gender: data.gender, transport: 'tab', isInitiator: true }, data.roomId);
+          }
+        } else if (data.type === 'CHAT_MSG' && data.roomId === state.roomId && state.chatActive) {
+          hidePartnerTyping();
+          appendMessage('them', data.text, data.msgId);
+          playTone('recv');
+        } else if (data.type === 'TYPING' && data.roomId === state.roomId && state.chatActive) {
+          if (data.isTyping) showPartnerTyping();
+          else hidePartnerTyping();
+        } else if (data.type === 'REACTION' && data.roomId === state.roomId && state.chatActive) {
+          applyReaction(data.msgId, data.emoji, false);
+        } else if (data.type === 'CHAT_END' && data.roomId === state.roomId && state.chatActive) {
+          handlePartnerDisconnected('অচেনা বন্ধু চ্যাট ছেড়েছেন');
+        }
+      }
+
+      function tryMatchLocalPeers() {
+        if (state.view !== 'connecting') return false;
+        const waiting = Object.values(state.realPeers).filter((p) => p.id !== PEER_ID && p.s === 1 && p.g);
+        if (!waiting.length) return false;
+
+        const myG = genderShort(state.myGender);
+        const opposite = waiting.filter((p) => p.g !== myG);
+        let candidates = opposite;
+        if (!candidates.length && Date.now() - state.searchStartedAt > 3000) candidates = waiting;
+        if (!candidates.length) return false;
+
+        candidates.sort((a, b) => (a.w || 0) - (b.w || 0));
+        const target = candidates[0];
+
+        if (PEER_ID < target.id) {
+          const roomId = 't_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 5);
+          sendLocal({ type: 'MATCH_OFFER', to: target.id, roomId: roomId, gender: state.myGender });
+          return true;
+        }
+        return false;
+      }
+
+      /* ==================== TRANSPORT 2: ULTRA-LIGHT FIREBASE + WEBRTC P2P ==================== */
+      async function fbRequest(path, method, body) {
+        if (!state.firebaseUrl) return null;
+        try {
+          const opts = { method: method || 'GET' };
+          if (body !== undefined) {
+            opts.headers = { 'Content-Type': 'application/json' };
+            opts.body = JSON.stringify(body);
+          }
+          const res = await fetch(state.firebaseUrl + path + '.json', opts);
+          if (!res.ok) throw new Error('HTTP ' + res.status);
+          const data = await res.json();
+          if (!state.cloudOk) {
+            state.cloudOk = true;
+            updateSyncBadgeUI();
+          }
+          return data;
+        } catch (e) {
+          if (state.cloudOk) {
+            state.cloudOk = false;
+            updateSyncBadgeUI();
+          }
+          return null;
+        }
+      }
+
+      // Ultra-compact ~38-byte presence payload (zero bloat!)
+      async function pushCloudPresence() {
+        if (!state.firebaseUrl) return;
+        await fbRequest('/p/' + PEER_ID, 'PUT', {
+          g: genderShort(state.myGender),
+          s: getMyStatusCode(),
+          w: state.view === 'connecting' ? state.searchStartedAt : 0,
+          t: Date.now()
+        });
+      }
+
+      function closeWebRTC() {
+        clearTimeout(state.p2pFallbackTimer);
+        clearInterval(state.rtcAnswerPollTimer);
+        clearInterval(state.cloudRelayPollTimer);
+        try { if (state.dc) state.dc.close(); } catch (e) {}
+        try { if (state.pc) state.pc.close(); } catch (e) {}
+        state.dc = null;
+        state.pc = null;
+        state.p2pConnected = false;
+      }
+
+      function waitForIceComplete(pc, timeoutMs) {
+        return new Promise((resolve) => {
+          if (pc.iceGatheringState === 'complete') return resolve();
+          const timer = setTimeout(resolve, timeoutMs || 1800);
+          pc.addEventListener('icegatheringstatechange', () => {
+            if (pc.iceGatheringState === 'complete') {
+              clearTimeout(timer);
+              resolve();
+            }
+          });
+        });
+      }
+
+      function wireDataChannel(dc, roomId) {
+        state.dc = dc;
+        dc.onopen = () => {
+          clearTimeout(state.p2pFallbackTimer);
+          clearInterval(state.rtcAnswerPollTimer);
+          clearInterval(state.cloudRelayPollTimer);
+          state.p2pConnected = true;
+          if (state.partner) state.partner.transport = 'p2p';
+          el.peerTypeTag.textContent = 'P2P ডিরেক্ট (০ ডাটাবেজ)';
+          // Immediately delete temporary signaling node from Firebase (ZERO history / ZERO storage!)
+          fbRequest('/r/' + roomId, 'DELETE');
+          scheduleCloudPoll(); // Slow down Firebase heartbeat to 15s while chatting P2P!
+        };
+
+        dc.onmessage = (ev) => {
+          try {
+            const msg = JSON.parse(ev.data);
+            if (!state.chatActive) return;
+            if (msg.k === 'm') {
+              hidePartnerTyping();
+              appendMessage('them', msg.x, msg.i);
+              playTone('recv');
+            } else if (msg.k === 't') {
+              if (msg.v) showPartnerTyping();
+              else hidePartnerTyping();
+            } else if (msg.k === 'r') {
+              applyReaction(msg.i, msg.e, false);
+            } else if (msg.k === 'e') {
+              handlePartnerDisconnected('অচেনা বন্ধু চ্যাট ছেড়েছেন');
+            }
+          } catch (e) {}
+        };
+
+        dc.onclose = () => {
+          if (state.chatActive && state.p2pConnected) {
+            handlePartnerDisconnected('অচেনা বন্ধু চলে গেছেন');
+          }
+        };
+      }
+
+      async function startWebRTCHandshake(roomId, isInitiator) {
+        closeWebRTC();
+        if (typeof RTCPeerConnection === 'undefined') {
+          activateCloudRelayFallback(roomId);
+          return;
+        }
+
+        try {
+          const pc = new RTCPeerConnection(RTC_CONFIG);
+          state.pc = pc;
+
+          // If NAT/firewall blocks P2P after 6.5s, fall back to ephemeral auto-deleting Firebase relay
+          state.p2pFallbackTimer = setTimeout(() => {
+            if (state.chatActive && state.roomId === roomId && !state.p2pConnected) {
+              activateCloudRelayFallback(roomId);
+            }
+          }, 6500);
+
+          if (isInitiator) {
+            const dc = pc.createDataChannel('chat', { ordered: true });
+            wireDataChannel(dc, roomId);
+
+            const offer = await pc.createOffer();
+            await pc.setLocalDescription(offer);
+            await waitForIceComplete(pc, 1800);
+            if (!state.chatActive || state.roomId !== roomId) return;
+
+            await fbRequest('/r/' + roomId + '/o', 'PUT', pc.localDescription.sdp);
+
+            // Poll briefly for callee's SDP answer
+            state.rtcAnswerPollTimer = setInterval(async () => {
+              if (!state.chatActive || state.roomId !== roomId || state.p2pConnected) {
+                clearInterval(state.rtcAnswerPollTimer);
+                return;
+              }
+              const ansSdp = await fbRequest('/r/' + roomId + '/a', 'GET');
+              if (ansSdp && typeof ansSdp === 'string' && !pc.currentRemoteDescription) {
+                clearInterval(state.rtcAnswerPollTimer);
+                try {
+                  await pc.setRemoteDescription({ type: 'answer', sdp: ansSdp });
+                } catch (e) {}
+              }
+            }, 900);
+          } else {
+            pc.ondatachannel = (ev) => wireDataChannel(ev.channel, roomId);
+
+            // Poll briefly for caller's SDP offer
+            state.rtcAnswerPollTimer = setInterval(async () => {
+              if (!state.chatActive || state.roomId !== roomId || state.p2pConnected) {
+                clearInterval(state.rtcAnswerPollTimer);
+                return;
+              }
+              const offSdp = await fbRequest('/r/' + roomId + '/o', 'GET');
+              if (offSdp && typeof offSdp === 'string' && !pc.currentRemoteDescription) {
+                clearInterval(state.rtcAnswerPollTimer);
+                try {
+                  await pc.setRemoteDescription({ type: 'offer', sdp: offSdp });
+                  const answer = await pc.createAnswer();
+                  await pc.setLocalDescription(answer);
+                  await waitForIceComplete(pc, 1800);
+                  if (!state.chatActive || state.roomId !== roomId) return;
+                  await fbRequest('/r/' + roomId + '/a', 'PUT', pc.localDescription.sdp);
+                } catch (e) {}
+              }
+            }, 900);
+          }
+        } catch (e) {
+          activateCloudRelayFallback(roomId);
+        }
+      }
+
+      // Ephemeral fallback ONLY if strict network blocks WebRTC (deletes messages right after delivery!)
+      function activateCloudRelayFallback(roomId) {
+        if (!state.chatActive || state.roomId !== roomId || state.p2pConnected) return;
+        clearInterval(state.rtcAnswerPollTimer);
+        if (state.partner) state.partner.transport = 'cloud-relay';
+        el.peerTypeTag.textContent = 'ক্লাউড রিলে (অটো-ডিলিট)';
+
+        clearInterval(state.cloudRelayPollTimer);
+        state.cloudRelayPollTimer = setInterval(async () => {
+          if (!state.chatActive || state.roomId !== roomId || state.p2pConnected) {
+            clearInterval(state.cloudRelayPollTimer);
+            return;
+          }
+          const inbox = await fbRequest('/r/' + roomId + '/in/' + PEER_ID, 'GET');
+          if (!inbox || typeof inbox !== 'object') return;
+
+          const items = Object.entries(inbox).sort((a, b) => (a[1].ts || 0) - (b[1].ts || 0));
+          for (const [key, item] of items) {
+            // Delete immediately after reading so ZERO history stays in Firebase!
+            fbRequest('/r/' + roomId + '/in/' + PEER_ID + '/' + key, 'DELETE');
+            if (!item) continue;
+            if (item.k === 'm' && !state.seenMsgIds[item.i]) {
+              hidePartnerTyping();
+              appendMessage('them', item.x, item.i);
+              playTone('recv');
+            } else if (item.k === 't') {
+              if (item.v) showPartnerTyping();
+              else hidePartnerTyping();
+            } else if (item.k === 'r') {
+              applyReaction(item.i, item.e, false);
+            } else if (item.k === 'e') {
+              handlePartnerDisconnected('অচেনা বন্ধু চ্যাট ছেড়েছেন');
+            }
+          }
+        }, 1100);
+      }
+
+      async function pollCloudPresenceAndMatch() {
+        if (!state.firebaseUrl) return;
+        await pushCloudPresence();
+
+        // While actively chatting over WebRTC P2P, skip downloading full presence list frequently!
+        if (state.view === 'chat' && state.chatActive && state.p2pConnected) {
+          return;
+        }
+
+        const all = await fbRequest('/p', 'GET');
+        if (!all || typeof all !== 'object') return;
+
+        const now = Date.now();
+        const freshPeers = {};
+        Object.keys(all).forEach((pid) => {
+          const p = all[pid];
+          if (p && (pid === PEER_ID || now - (p.t || 0) < 22000)) {
+            p.id = pid;
+            freshPeers[pid] = p;
+          } else if (p && now - (p.t || 0) > 45000) {
+            // Opportunistically clean dead presence nodes so DB stays tiny
+            fbRequest('/p/' + pid, 'DELETE');
+          }
+        });
+        state.realPeers = freshPeers;
+        updateOnlineCounters(true);
+
+        if (state.view === 'connecting') {
+          // 1. Check for incoming invite
+          const inv = await fbRequest('/i/' + PEER_ID, 'GET');
+          if (inv && inv.r && inv.f && now - (inv.t || 0) < 12000) {
+            await fbRequest('/i/' + PEER_ID, 'DELETE');
+            enterChatRoom({ id: inv.f, gender: genderFull(inv.g), transport: 'p2p', isInitiator: false }, inv.r);
+            return;
+          }
+
+          // 2. Match waiting peers with Male <-> Female priority
+          const waiting = Object.values(freshPeers).filter((p) => p.id !== PEER_ID && p.s === 1 && p.g);
+          if (!waiting.length) return;
+
+          const myG = genderShort(state.myGender);
+          const opposite = waiting.filter((p) => p.g !== myG);
+          let candidates = opposite;
+          if (!candidates.length && now - state.searchStartedAt > 3500) candidates = waiting;
+          if (!candidates.length) return;
+
+          candidates.sort((a, b) => (a.w || 0) - (b.w || 0));
+          const target = candidates[0];
+
+          if (PEER_ID < target.id) {
+            const roomId = 'c_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 5);
+            await fbRequest('/i/' + target.id, 'PUT', {
+              f: PEER_ID,
+              g: myG,
+              r: roomId,
+              t: now
+            });
+            enterChatRoom({ id: target.id, gender: genderFull(target.g), transport: 'p2p', isInitiator: true }, roomId);
+          }
+        }
+      }
+
+      // Adaptive polling saves 90%+ Firebase bandwidth:
+      // Searching: 2.2s | Lobby: 5.5s | Chatting via P2P: 15s (tiny 38-byte heartbeat only!)
+      function scheduleCloudPoll() {
+        clearInterval(state.cloudPollTimer);
+        if (!state.firebaseUrl) return;
+        let interval = 5500;
+        if (state.view === 'connecting') interval = 2200;
+        else if (state.view === 'chat' && state.chatActive && state.p2pConnected) interval = 15000;
+        state.cloudPollTimer = setInterval(pollCloudPresenceAndMatch, interval);
+      }
+
+      function startCloudLoops() {
+        if (!state.firebaseUrl) return;
+        pollCloudPresenceAndMatch();
+        scheduleCloudPoll();
+      }
+
+      /* ==================== LOCAL HEARTBEAT ==================== */
+      function pruneStaleLocalPeers() {
+        if (state.firebaseUrl) return;
+        const now = Date.now();
+        let changed = false;
+        Object.keys(state.realPeers).forEach((pid) => {
+          if (pid !== PEER_ID && now - (state.realPeers[pid].t || 0) > 4500) {
+            if (state.chatActive && state.partner && state.partner.transport === 'tab' && state.partner.id === pid) {
+              handlePartnerDisconnected('অচেনা বন্ধু চলে গেছেন');
+            }
+            delete state.realPeers[pid];
+            changed = true;
+          }
+        });
+        if (changed) updateOnlineCounters(true);
+      }
+
+      setInterval(() => {
+        if (!state.firebaseUrl) {
+          pruneStaleLocalPeers();
+          broadcastLocalPresence();
+          if (state.view === 'connecting') tryMatchLocalPeers();
+        }
+      }, 1200);
+
+      window.addEventListener('beforeunload', () => {
+        if (state.chatActive && state.partner) {
+          if (state.partner.transport === 'tab') {
+            sendLocal({ type: 'CHAT_END', roomId: state.roomId });
+          } else if (state.p2pConnected && state.dc && state.dc.readyState === 'open') {
+            try { state.dc.send(JSON.stringify({ k: 'e' })); } catch (e) {}
+          } else if (state.firebaseUrl && state.roomId) {
+            try {
+              fetch(state.firebaseUrl + '/r/' + state.roomId + '/in/' + state.partner.id + '/end.json', {
+                method: 'PUT',
+                body: JSON.stringify({ k: 'e', ts: Date.now() }),
+                keepalive: true
+              });
+            } catch (e) {}
+          }
+        }
+        sendLocal({ type: 'LEAVE' });
+        if (state.firebaseUrl) {
+          try {
+            fetch(state.firebaseUrl + '/p/' + PEER_ID + '.json', { method: 'DELETE', keepalive: true });
+            fetch(state.firebaseUrl + '/i/' + PEER_ID + '.json', { method: 'DELETE', keepalive: true });
+          } catch (e) {}
+        }
+      });
+
+      /* ==================== MATCHING FLOW ==================== */
+      const SEARCH_STATUS_LINES = [
+        'অনলাইনে থাকা রিয়েল মানুষের সাথে ম্যাচ খোঁজা হচ্ছে...',
+        'পুরুষ ও নারীর অগ্রাধিকার মিলিয়ে দেখা হচ্ছে...',
+        'সরাসরি P2P সংযোগের জন্য সঙ্গী খোঁজা হচ্ছে...'
+      ];
+
+      function clearSearchTimers() {
+        clearInterval(state.statusRotateTimer);
+        clearTimeout(state.waitingHintTimer);
+        clearTimeout(state.partnerTypingClearTimer);
+      }
+
+      function startSearching(gender) {
+        clearSearchTimers();
+        closeWebRTC();
+        state.myGender = gender;
+        state.searchStartedAt = Date.now();
+        state.roomId = null;
+        state.partner = null;
+        state.chatActive = false;
+
+        el.connectingCore.classList.toggle('female-self', gender === 'female');
+        el.selfGenderChip.textContent = 'আপনার পরিচয়: ' + (gender === 'male' ? 'পুরুষ (Male)' : 'নারী (Female)');
+        el.connectingStatusText.textContent = SEARCH_STATUS_LINES[0];
+        el.waitingHint.classList.remove('visible');
+
+        switchView('connecting');
+        haptic(15);
+
+        let lineIdx = 0;
+        state.statusRotateTimer = setInterval(() => {
+          lineIdx = (lineIdx + 1) % SEARCH_STATUS_LINES.length;
+          el.connectingStatusText.textContent = SEARCH_STATUS_LINES[lineIdx];
+        }, 2000);
+
+        state.waitingHintTimer = setTimeout(() => {
+          if (state.view === 'connecting') el.waitingHint.classList.add('visible');
+        }, 3500);
+
+        if (state.firebaseUrl) pollCloudPresenceAndMatch();
+        else tryMatchLocalPeers();
+      }
+
+      function enterChatRoom(partner, roomId) {
+        clearSearchTimers();
+        state.roomId = roomId;
+        state.partner = partner;
+        state.chatActive = true;
+        state.messages = [];
+        state.seenMsgIds = {};
+        state.activeReactionMsgId = null;
+
+        const isFemale = partner.gender === 'female';
+        el.partnerAvatar.className = 'partner-avatar ' + partner.gender;
+        el.partnerName.textContent = 'অচেনা বন্ধু';
+        el.partnerGenderTag.className = 'gender-tag ' + partner.gender;
+        el.partnerGenderTag.textContent = isFemale ? 'নারী' : 'পুরুষ';
+        el.peerTypeTag.textContent = partner.transport === 'tab' ? 'লাইভ ট্যাব' : 'P2P সংযুক্ত হচ্ছে...';
+        el.partnerStatus.className = 'partner-status';
+        el.partnerStatus.textContent = 'অনলাইনে আছে';
+
+        el.messagesList.innerHTML = '';
+        el.disconnectedPanel.classList.remove('visible');
+        el.composerWrap.classList.remove('hidden');
+        el.icebreakersRow.classList.remove('hidden');
+        el.messageInput.value = '';
+        el.messageInput.style.height = '40px';
+        el.sendBtn.disabled = true;
+        el.emojiPopover.classList.remove('open');
+
+        appendSystemPill(
+          'কানেক্টেড! একজন ' + (isFemale ? 'নারী' : 'পুরুষ') + ' সঙ্গীর সাথে জিরো-হিস্ট্রি চ্যাট শুরু হয়েছে।',
+          true
+        );
+
+        ensureTypingNode();
+        switchView('chat');
+        playTone('match');
+        haptic(20);
+
+        if (partner.transport === 'p2p' && state.firebaseUrl) {
+          startWebRTCHandshake(roomId, !!partner.isInitiator);
+        }
+      }
+
+      /* ==================== MESSAGES UI ==================== */
+      let typingNode = null;
+      function ensureTypingNode() {
+        if (typingNode && typingNode.parentNode) typingNode.remove();
+        typingNode = document.createElement('div');
+        typingNode.className = 'typing-row';
+        typingNode.innerHTML = '<span class="typing-dot"></span><span class="typing-dot"></span><span class="typing-dot"></span>';
+        el.messagesList.appendChild(typingNode);
+      }
+
+      function showPartnerTyping() {
+        if (!state.chatActive) return;
+        if (typingNode) typingNode.classList.add('visible');
+        el.partnerStatus.className = 'partner-status typing';
+        el.partnerStatus.textContent = 'টাইপ করছে...';
+        scrollMessagesToBottom();
+        clearTimeout(state.partnerTypingClearTimer);
+        state.partnerTypingClearTimer = setTimeout(hidePartnerTyping, 3500);
+      }
+
+      function hidePartnerTyping() {
+        if (typingNode) typingNode.classList.remove('visible');
+        if (state.chatActive) {
+          el.partnerStatus.className = 'partner-status';
+          el.partnerStatus.textContent = 'অনলাইনে আছে';
+        }
+      }
+
+      function appendSystemPill(text, isSuccess) {
+        const div = document.createElement('div');
+        div.className = 'system-pill' + (isSuccess ? ' match-success' : '');
+        div.textContent = text;
+        if (typingNode && typingNode.parentNode === el.messagesList) {
+          el.messagesList.insertBefore(div, typingNode);
+        } else {
+          el.messagesList.appendChild(div);
+        }
+        scrollMessagesToBottom();
+      }
+
+      function appendMessage(sender, text, customId) {
+        const msgId = customId || ('m' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5));
+        state.seenMsgIds[msgId] = true;
+        const prev = state.messages[state.messages.length - 1];
+        const isGrouped = prev && prev.sender === sender;
+
+        const msgObj = { id: msgId, sender: sender, text: text, time: formatTimeBn(new Date()) };
+        state.messages.push(msgObj);
+
+        const row = document.createElement('div');
+        row.className = 'msg-row ' + sender + (isGrouped ? ' grouped' : '');
+        row.dataset.msgId = msgId;
+
+        const bubble = document.createElement('div');
+        bubble.className = 'msg-bubble';
+        bubble.textContent = text;
+        bubble.addEventListener('click', () => toggleReactionTray(msgId, row));
+
+        const meta = document.createElement('div');
+        meta.className = 'msg-meta';
+        meta.textContent = msgObj.time;
+
+        row.appendChild(bubble);
+        row.appendChild(meta);
+
+        if (typingNode && typingNode.parentNode === el.messagesList) {
+          el.messagesList.insertBefore(row, typingNode);
+        } else {
+          el.messagesList.appendChild(row);
+        }
+
+        if (state.messages.length >= 2) el.icebreakersRow.classList.add('hidden');
+        scrollMessagesToBottom();
+      }
+
+      function toggleReactionTray(msgId, row) {
+        if (!state.chatActive) return;
+        const existing = el.messagesList.querySelector('.reaction-tray');
+        if (existing) existing.remove();
+        if (state.activeReactionMsgId === msgId) {
+          state.activeReactionMsgId = null;
+          return;
+        }
+        state.activeReactionMsgId = msgId;
+
+        const tray = document.createElement('div');
+        tray.className = 'reaction-tray';
+        ['❤️', '😂', '😮', '👍'].forEach((emoji) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'react-opt';
+          btn.textContent = emoji;
+          btn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            applyReaction(msgId, emoji, true);
+            tray.remove();
+            state.activeReactionMsgId = null;
+          });
+          tray.appendChild(btn);
+        });
+        row.appendChild(tray);
+        scrollMessagesToBottom();
+      }
+
+      function dispatchPeerPacket(packet) {
+        if (!state.partner) return;
+        if (state.partner.transport === 'tab') {
+          if (packet.k === 'm') sendLocal({ type: 'CHAT_MSG', roomId: state.roomId, text: packet.x, msgId: packet.i });
+          else if (packet.k === 't') sendLocal({ type: 'TYPING', roomId: state.roomId, isTyping: packet.v });
+          else if (packet.k === 'r') sendLocal({ type: 'REACTION', roomId: state.roomId, msgId: packet.i, emoji: packet.e });
+          else if (packet.k === 'e') sendLocal({ type: 'CHAT_END', roomId: state.roomId });
+        } else if (state.p2pConnected && state.dc && state.dc.readyState === 'open') {
+          // 100% Direct WebRTC P2P — ZERO Firebase bytes!
+          try { state.dc.send(JSON.stringify(packet)); } catch (e) {}
+        } else if (state.firebaseUrl && state.roomId) {
+          // Ephemeral auto-deleted relay fallback (only if P2P still connecting or blocked)
+          const key = packet.i || ('ev' + Date.now().toString(36) + Math.random().toString(36).slice(2, 4));
+          fbRequest('/r/' + state.roomId + '/in/' + state.partner.id + '/' + key, 'PUT', Object.assign({ ts: Date.now() }, packet));
+        }
+      }
+
+      function applyReaction(msgId, emoji, shouldBroadcast) {
+        const row = el.messagesList.querySelector('[data-msg-id="' + msgId + '"]');
+        if (!row) return;
+        let badge = row.querySelector('.msg-reaction');
+        if (!badge) {
+          badge = document.createElement('span');
+          badge.className = 'msg-reaction';
+          row.insertBefore(badge, row.querySelector('.msg-meta'));
+        }
+        badge.textContent = emoji;
+        haptic(8);
+        if (shouldBroadcast) dispatchPeerPacket({ k: 'r', i: msgId, e: emoji });
+      }
+
+      function scrollMessagesToBottom() {
+        el.messagesList.scrollTop = el.messagesList.scrollHeight;
+      }
+
+      function sendCurrentMessage(overrideText) {
+        if (!state.chatActive || !state.partner) return;
+        const raw = typeof overrideText === 'string' ? overrideText : el.messageInput.value;
+        const text = raw.trim();
+        if (!text) return;
+
+        const msgId = 'm' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
+        appendMessage('me', text, msgId);
+        playTone('send');
+        haptic(10);
+
+        if (typeof overrideText !== 'string') {
+          el.messageInput.value = '';
+          el.messageInput.style.height = '40px';
+          el.sendBtn.disabled = true;
+        }
+        el.emojiPopover.classList.remove('open');
+
+        dispatchPeerPacket({ k: 't', v: false });
+        dispatchPeerPacket({ k: 'm', i: msgId, x: text });
+      }
+
+      function handlePartnerDisconnected(reason) {
+        if (!state.chatActive) return;
+        const oldRoom = state.roomId;
+        clearSearchTimers();
+        closeWebRTC();
+        hidePartnerTyping();
+        state.chatActive = false;
+
+        if (state.firebaseUrl && oldRoom) {
+          fbRequest('/r/' + oldRoom, 'DELETE');
+        }
+
+        el.partnerStatus.className = 'partner-status';
+        el.partnerStatus.textContent = 'বিচ্ছিন্ন';
+        appendSystemPill(reason || 'সংযোগ বিচ্ছিন্ন হয়েছে', false);
+
+        el.composerWrap.classList.add('hidden');
+        el.icebreakersRow.classList.add('hidden');
+        el.disconnectedTitle.textContent = reason || 'চ্যাটটি শেষ হয়েছে';
+        el.disconnectedPanel.classList.add('visible');
+        playTone('leave');
+        broadcastLocalPresence();
+        if (state.firebaseUrl) {
+          pushCloudPresence();
+          scheduleCloudPoll();
+        }
+      }
+
+      function endCurrentChat(andFindNext) {
+        if (state.chatActive && state.partner) {
+          dispatchPeerPacket({ k: 'e' });
+        }
+        if (andFindNext) {
+          const oldRoom = state.roomId;
+          closeWebRTC();
+          if (state.firebaseUrl && oldRoom) fbRequest('/r/' + oldRoom, 'DELETE');
+          showToast('নতুন অচেনা সঙ্গী খোঁজা হচ্ছে...');
+          startSearching(state.myGender || 'male');
+        } else {
+          handlePartnerDisconnected('আপনি চ্যাটটি শেষ করেছেন');
+        }
+      }
+
+      /* ==================== EVENT LISTENERS ==================== */
+      el.selectMaleBtn.addEventListener('click', () => startSearching('male'));
+      el.selectFemaleBtn.addEventListener('click', () => startSearching('female'));
+
+      el.cancelSearchBtn.addEventListener('click', () => {
+        clearSearchTimers();
+        state.myGender = null;
+        switchView('lobby');
+      });
+
+      el.brandHomeBtn.addEventListener('click', () => {
+        if (state.chatActive && state.partner) dispatchPeerPacket({ k: 'e' });
+        const oldRoom = state.roomId;
+        clearSearchTimers();
+        closeWebRTC();
+        if (state.firebaseUrl && oldRoom) fbRequest('/r/' + oldRoom, 'DELETE');
+        state.chatActive = false;
+        state.myGender = null;
+        switchView('lobby');
+      });
+
+      el.nextStrangerBtn.addEventListener('click', () => endCurrentChat(true));
+      el.endChatBtn.addEventListener('click', () => endCurrentChat(false));
+      el.findNewBtn.addEventListener('click', () => startSearching(state.myGender || 'male'));
+      el.changeGenderBtn.addEventListener('click', () => {
+        state.myGender = null;
+        switchView('lobby');
+      });
+
+      el.messageInput.addEventListener('input', () => {
+        const val = el.messageInput.value;
+        el.sendBtn.disabled = !val.trim();
+        el.messageInput.style.height = '40px';
+        el.messageInput.style.height = Math.min(112, el.messageInput.scrollHeight) + 'px';
+
+        if (state.chatActive && state.partner) {
+          dispatchPeerPacket({ k: 't', v: !!val.trim() });
+          clearTimeout(state.typingSendTimer);
+          state.typingSendTimer = setTimeout(() => {
+            if (state.chatActive && state.partner) dispatchPeerPacket({ k: 't', v: false });
+          }, 1800);
+        }
+      });
+
+      el.messageInput.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' && !e.shiftKey) {
+          e.preventDefault();
+          sendCurrentMessage();
+        }
+      });
+
+      el.sendBtn.addEventListener('click', () => sendCurrentMessage());
+
+      el.icebreakersRow.querySelectorAll('.ice-chip').forEach((chip) => {
+        chip.addEventListener('click', () => sendCurrentMessage(chip.dataset.msg));
+      });
+
+      el.emojiToggleBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        el.emojiPopover.classList.toggle('open');
+      });
+
+      el.emojiPopover.querySelectorAll('.emoji-item').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          el.messageInput.value += btn.textContent;
+          el.sendBtn.disabled = !el.messageInput.value.trim();
+          el.messageInput.focus();
+        });
+      });
+
+      document.addEventListener('click', (e) => {
+        if (!el.emojiPopover.contains(e.target) && e.target !== el.emojiToggleBtn) {
+          el.emojiPopover.classList.remove('open');
+        }
+      });
+
+      function openSettings() {
+        el.firebaseUrlInput.value = state.firebaseUrl;
+        updateSyncBadgeUI();
+        el.settingsScrim.classList.add('open');
+      }
+      function closeSettings() { el.settingsScrim.classList.remove('open'); }
+
+      el.settingsBtn.addEventListener('click', openSettings);
+      el.onlinePillBtn.addEventListener('click', openSettings);
+      el.syncBadgeBtn.addEventListener('click', openSettings);
+      el.closeSettingsBtn.addEventListener('click', closeSettings);
+      el.settingsScrim.addEventListener('click', (e) => {
+        if (e.target === el.settingsScrim) closeSettings();
+      });
+
+      el.saveDbBtn.addEventListener('click', () => {
+        const cleaned = cleanDbUrl(el.firebaseUrlInput.value);
+        if (cleaned && !/^https:\/\/.+\.firebaseio\.com$|^https:\/\/.+\.firebasedatabase\.app$/i.test(cleaned)) {
+          showToast('সঠিক Firebase Realtime Database HTTPS URL দিন');
+          return;
+        }
+        state.firebaseUrl = cleaned;
+        state.cloudOk = false;
+        try {
+          if (cleaned) localStorage.setItem('adda_firebase_url', cleaned);
+          else localStorage.removeItem('adda_firebase_url');
+        } catch (e) {}
+
+        updateSyncBadgeUI();
+        if (cleaned) {
+          startCloudLoops();
+          showToast('WebRTC + Firebase সিগন্যালিং সংযুক্ত হচ্ছে...');
+        } else {
+          clearInterval(state.cloudPollTimer);
+          closeWebRTC();
+          state.realPeers = {};
+          broadcastLocalPresence();
+          showToast('লোকাল ট্যাব মোডে ফিরে আসা হয়েছে');
+        }
+      });
+
+      el.soundSwitch.addEventListener('click', () => {
+        state.soundEnabled = !state.soundEnabled;
+        el.soundSwitch.classList.toggle('on', state.soundEnabled);
+        if (state.soundEnabled) playTone('send');
+      });
+
+      el.themeSwitch.addEventListener('click', () => {
+        state.darkMode = !state.darkMode;
+        el.themeSwitch.classList.toggle('on', state.darkMode);
+        document.documentElement.setAttribute('data-theme', state.darkMode ? 'dark' : 'light');
+        try { localStorage.setItem('adda_theme', state.darkMode ? 'dark' : 'light'); } catch (e) {}
+      });
+
+      try {
+        const savedTheme = localStorage.getItem('adda_theme');
+        if (savedTheme === 'dark') {
+          state.darkMode = true;
+          el.themeSwitch.classList.add('on');
+          document.documentElement.setAttribute('data-theme', 'dark');
+        }
+      } catch (e) {}
+
+      el.firebaseUrlInput.value = state.firebaseUrl;
+      updateSyncBadgeUI();
+      broadcastLocalPresence();
+      updateOnlineCounters(false);
+      if (state.firebaseUrl) startCloudLoops();
+    })();
+  </script>
+</body>
+</html>
