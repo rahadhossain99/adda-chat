@@ -1060,9 +1060,9 @@
       display: none;
       flex-direction: column;
       align-items: center;
-      gap: 12px;
-      padding: 18px 16px;
-      margin: 0 16px 14px;
+      gap: 14px;
+      padding: 20px 18px;
+      margin: 8px 16px calc(44px + env(safe-area-inset-bottom, 0px));
       border-radius: var(--radius-2xl);
       background-color: var(--surface-container-low);
       text-align: center;
@@ -1364,12 +1364,276 @@
 
     .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 
+    /* ==================== MATCH CONNECTED ANIMATION ==================== */
+    .chat-view { position: relative; }
+
+    .partner-bar.just-matched {
+      animation: barMatchPop 560ms var(--spring-default-spatial) both;
+    }
+    @keyframes barMatchPop {
+      0% { transform: scale(0.95); opacity: 0.7; }
+      60% { transform: scale(1.015); opacity: 1; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+
+    .match-overlay {
+      position: absolute;
+      inset: 68px 0 80px 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      pointer-events: none;
+      z-index: 30;
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 320ms ease, visibility 320ms ease;
+    }
+
+    .match-overlay.active {
+      opacity: 1;
+      visibility: visible;
+    }
+
+    .match-overlay.fading {
+      opacity: 0;
+      transform: translateY(-10px) scale(0.96);
+      transition: opacity 380ms ease, transform 380ms var(--spring-fast-spatial);
+    }
+
+    .match-burst-stage {
+      position: relative;
+      width: 120px;
+      height: 120px;
+      display: grid;
+      place-items: center;
+    }
+
+    .match-ring {
+      position: absolute;
+      inset: 14px;
+      border-radius: 999px;
+      border: 2.5px solid var(--primary);
+      opacity: 0;
+    }
+
+    .match-overlay.female .match-ring { border-color: var(--secondary); }
+
+    .match-overlay.active .match-ring.r1 {
+      animation: matchRingExpand 950ms cubic-bezier(0.2, 0.85, 0.25, 1) forwards;
+    }
+    .match-overlay.active .match-ring.r2 {
+      animation: matchRingExpand 950ms 180ms cubic-bezier(0.2, 0.85, 0.25, 1) forwards;
+    }
+
+    @keyframes matchRingExpand {
+      0% { transform: scale(0.75); opacity: 0.75; }
+      100% { transform: scale(1.85); opacity: 0; }
+    }
+
+    .match-avatar-pop {
+      position: relative;
+      width: 82px;
+      height: 82px;
+      border-radius: 999px;
+      overflow: visible;
+      transform: scale(0.5);
+      opacity: 0;
+    }
+
+    .match-overlay.active .match-avatar-pop {
+      animation: matchAvatarIn 580ms var(--spring-default-spatial) forwards;
+    }
+
+    @keyframes matchAvatarIn {
+      0% { transform: scale(0.45) rotate(-6deg); opacity: 0; }
+      70% { transform: scale(1.06) rotate(2deg); opacity: 1; }
+      100% { transform: scale(1) rotate(0deg); opacity: 1; }
+    }
+
+    .match-avatar-pop img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      border-radius: 999px;
+      border: 3px solid var(--surface);
+      display: block;
+    }
+
+    .match-check-badge {
+      position: absolute;
+      right: -2px;
+      bottom: -2px;
+      width: 28px;
+      height: 28px;
+      border-radius: 999px;
+      background-color: var(--tertiary);
+      color: var(--on-tertiary);
+      border: 3px solid var(--surface);
+      display: grid;
+      place-items: center;
+      transform: scale(0);
+    }
+
+    .match-overlay.active .match-check-badge {
+      animation: badgePop 420ms 240ms var(--spring-default-spatial) forwards;
+    }
+
+    @keyframes badgePop {
+      0% { transform: scale(0); }
+      75% { transform: scale(1.18); }
+      100% { transform: scale(1); }
+    }
+
+    .match-spark {
+      position: absolute;
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      opacity: 0;
+    }
+    .match-spark.s1 { background: var(--primary); }
+    .match-spark.s2 { background: var(--secondary); }
+    .match-spark.s3 { background: var(--tertiary); }
+    .match-spark.s4 { background: #D9822B; }
+    .match-spark.s5 { background: var(--primary); }
+    .match-spark.s6 { background: var(--secondary); }
+
+    .match-overlay.active .match-spark.s1 { animation: spark1 820ms 120ms cubic-bezier(0.15, 0.85, 0.25, 1) forwards; }
+    .match-overlay.active .match-spark.s2 { animation: spark2 820ms 150ms cubic-bezier(0.15, 0.85, 0.25, 1) forwards; }
+    .match-overlay.active .match-spark.s3 { animation: spark3 820ms 140ms cubic-bezier(0.15, 0.85, 0.25, 1) forwards; }
+    .match-overlay.active .match-spark.s4 { animation: spark4 820ms 170ms cubic-bezier(0.15, 0.85, 0.25, 1) forwards; }
+    .match-overlay.active .match-spark.s5 { animation: spark5 820ms 130ms cubic-bezier(0.15, 0.85, 0.25, 1) forwards; }
+    .match-overlay.active .match-spark.s6 { animation: spark6 820ms 160ms cubic-bezier(0.15, 0.85, 0.25, 1) forwards; }
+
+    @keyframes spark1 { 0% { transform: translate(0,0) scale(0.4); opacity: 1; } 100% { transform: translate(-54px,-44px) scale(0); opacity: 0; } }
+    @keyframes spark2 { 0% { transform: translate(0,0) scale(0.4); opacity: 1; } 100% { transform: translate(56px,-40px) scale(0); opacity: 0; } }
+    @keyframes spark3 { 0% { transform: translate(0,0) scale(0.4); opacity: 1; } 100% { transform: translate(-62px,24px) scale(0); opacity: 0; } }
+    @keyframes spark4 { 0% { transform: translate(0,0) scale(0.4); opacity: 1; } 100% { transform: translate(60px,28px) scale(0); opacity: 0; } }
+    @keyframes spark5 { 0% { transform: translate(0,0) scale(0.4); opacity: 1; } 100% { transform: translate(-18px,-64px) scale(0); opacity: 0; } }
+    @keyframes spark6 { 0% { transform: translate(0,0) scale(0.4); opacity: 1; } 100% { transform: translate(22px,60px) scale(0); opacity: 0; } }
+
+    .match-pill-label {
+      padding: 8px 18px;
+      border-radius: var(--radius-full);
+      background-color: var(--surface-container-high);
+      color: var(--on-surface);
+      font-family: var(--font-serif);
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      transform: translateY(10px) scale(0.92);
+      opacity: 0;
+    }
+
+    .match-overlay.active .match-pill-label {
+      animation: pillSlideUp 480ms 140ms var(--spring-default-spatial) forwards;
+    }
+
+    @keyframes pillSlideUp {
+      0% { transform: translateY(12px) scale(0.92); opacity: 0; }
+      100% { transform: translateY(0) scale(1); opacity: 1; }
+    }
+
+    /* ==================== END CHAT CONFIRMATION DIALOG ==================== */
+    .confirm-backdrop {
+      position: fixed;
+      inset: 0;
+      background-color: rgba(18, 17, 22, 0.44);
+      display: grid;
+      place-items: center;
+      padding: 20px;
+      z-index: 60;
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 220ms ease, visibility 220ms ease;
+    }
+
+    .confirm-backdrop.open {
+      opacity: 1;
+      visibility: visible;
+    }
+
+    .confirm-dialog {
+      width: 100%;
+      max-width: 340px;
+      background-color: var(--surface-container-high);
+      border-radius: 28px;
+      padding: 24px 22px 20px;
+      text-align: center;
+      transform: scale(0.9) translateY(10px);
+      transition: transform 320ms var(--spring-default-spatial);
+    }
+
+    .confirm-backdrop.open .confirm-dialog {
+      transform: scale(1) translateY(0);
+    }
+
+    .confirm-icon {
+      width: 48px;
+      height: 48px;
+      margin: 0 auto 12px;
+      border-radius: 16px;
+      background-color: var(--error-container);
+      color: var(--on-error-container);
+      display: grid;
+      place-items: center;
+    }
+
+    .confirm-title {
+      font-family: var(--font-serif);
+      font-size: 19px;
+      font-weight: 700;
+      color: var(--on-surface);
+      margin-bottom: 6px;
+    }
+
+    .confirm-desc {
+      font-size: 13.5px;
+      line-height: 1.5;
+      color: var(--on-surface-variant);
+      margin-bottom: 20px;
+    }
+
+    .confirm-actions {
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+    }
+
+    .confirm-actions button {
+      flex: 1;
+      height: 44px;
+      border: none;
+      border-radius: var(--radius-full);
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 220ms var(--spring-fast-spatial), filter 160ms ease;
+    }
+
+    .confirm-actions button:active { transform: scale(0.95); }
+
+    .btn-confirm-cancel {
+      background-color: var(--surface-container-highest);
+      color: var(--on-surface);
+    }
+
+    .btn-confirm-end {
+      background-color: var(--error);
+      color: #FFFFFF;
+    }
+    .btn-confirm-end:hover { filter: brightness(1.06); }
+
     @media (max-width: 440px) {
       .gender-grid { gap: 10px; }
       .gender-tile { padding: 22px 12px 18px; border-radius: 26px; }
       .brand-sub { display: none; }
       .partner-bar { margin: 0 8px 4px; padding: 9px 12px; }
-      .next-btn span { display: none; }
+      .next-btn { padding: 0 12px; font-size: 12.5px; }
+      .disconnected-panel { margin: 8px 14px calc(52px + env(safe-area-inset-bottom, 0px)); padding: 18px 14px; }
     }
   </style>
 </head>
@@ -1540,6 +1804,26 @@
 
         <div class="messages-scroll" id="messagesList"></div>
 
+        <div class="match-overlay" id="matchOverlay" aria-hidden="true">
+          <div class="match-burst-stage">
+            <span class="match-ring r1"></span>
+            <span class="match-ring r2"></span>
+            <span class="match-spark s1"></span>
+            <span class="match-spark s2"></span>
+            <span class="match-spark s3"></span>
+            <span class="match-spark s4"></span>
+            <span class="match-spark s5"></span>
+            <span class="match-spark s6"></span>
+            <div class="match-avatar-pop">
+              <img id="matchOverlayImg" src="" alt="" />
+              <span class="match-check-badge">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+              </span>
+            </div>
+          </div>
+          <div class="match-pill-label" id="matchOverlayText">সঙ্গী যুক্ত হয়েছেন!</div>
+        </div>
+
         <div class="icebreakers" id="icebreakersRow">
           <button class="ice-chip" type="button" data-msg="হাই! কেমন আছো? 😊">হাই! কেমন আছো?</button>
           <button class="ice-chip" type="button" data-msg="কোথা থেকে বলছো?">কোথা থেকে বলছো?</button>
@@ -1646,6 +1930,21 @@
           </div>
           <button class="m3-switch" id="themeSwitch" type="button" aria-label="ডার্ক থিম টগল"></button>
         </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- END CHAT CONFIRMATION DIALOG -->
+  <div class="confirm-backdrop" id="endConfirmBackdrop" role="dialog" aria-modal="true" aria-labelledby="endConfirmTitle">
+    <div class="confirm-dialog">
+      <div class="confirm-icon">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+      </div>
+      <div class="confirm-title" id="endConfirmTitle">চ্যাট শেষ করবেন?</div>
+      <div class="confirm-desc">এখন বের হলে এই কথোপকথনটি বন্ধ হয়ে যাবে এবং আপনি হোম পেজে ফিরে যাবেন।</div>
+      <div class="confirm-actions">
+        <button class="btn-confirm-cancel" id="cancelEndBtn" type="button">থাকুন</button>
+        <button class="btn-confirm-end" id="confirmEndBtn" type="button">হ্যাঁ, শেষ করুন</button>
       </div>
     </div>
   </div>
@@ -1822,6 +2121,13 @@
         disconnectedTitle: document.getElementById('disconnectedTitle'),
         findNewBtn: document.getElementById('findNewBtn'),
         goHomeBtn: document.getElementById('goHomeBtn'),
+        partnerBar: document.querySelector('.partner-bar'),
+        matchOverlay: document.getElementById('matchOverlay'),
+        matchOverlayImg: document.getElementById('matchOverlayImg'),
+        matchOverlayText: document.getElementById('matchOverlayText'),
+        endConfirmBackdrop: document.getElementById('endConfirmBackdrop'),
+        cancelEndBtn: document.getElementById('cancelEndBtn'),
+        confirmEndBtn: document.getElementById('confirmEndBtn'),
 
         composerWrap: document.getElementById('composerWrap'),
         emojiToggleBtn: document.getElementById('emojiToggleBtn'),
@@ -2399,9 +2705,11 @@
         el.emojiPopover.classList.remove('open');
 
         ensureTypingNode();
+        closeEndConfirm();
         switchView('chat');
+        triggerMatchCelebration(isFemale);
         playTone('match');
-        haptic(20);
+        haptic(24);
 
         if (partner.transport === 'p2p' && state.firebaseUrl) {
           startWebRTCHandshake(roomId, !!partner.isInitiator);
@@ -2570,6 +2878,7 @@
       /* When the OTHER person leaves: stay on screen with clear options (Find New / Go Home) */
       function handlePartnerLeftRematch(reason) {
         if (!state.chatActive) return;
+        closeEndConfirm();
         const oldRoom = state.roomId;
         state.lastPartnerId = state.partner ? state.partner.id : null;
         state.lastPartnerLeftAt = Date.now();
@@ -2642,8 +2951,63 @@
         switchView('lobby');
       });
 
-      el.nextStrangerBtn.addEventListener('click', () => endCurrentChat(true));
-      el.endChatBtn.addEventListener('click', () => endCurrentChat(false));
+      let matchOverlayTimer = null;
+      let matchOverlayFadeTimer = null;
+      function triggerMatchCelebration(isFemale) {
+        clearTimeout(matchOverlayTimer);
+        clearTimeout(matchOverlayFadeTimer);
+        el.matchOverlayImg.src = isFemale ? FEMALE_AVATAR_URI : MALE_AVATAR_URI;
+        el.matchOverlayText.textContent = 'সঙ্গী যুক্ত হয়েছেন!';
+        el.matchOverlay.classList.remove('active', 'fading', 'female', 'male');
+        if (el.partnerBar) el.partnerBar.classList.remove('just-matched');
+        void el.matchOverlay.offsetWidth; // reflow to restart CSS animation cleanly
+        el.matchOverlay.classList.add('active', isFemale ? 'female' : 'male');
+        if (el.partnerBar) el.partnerBar.classList.add('just-matched');
+
+        matchOverlayFadeTimer = setTimeout(() => {
+          el.matchOverlay.classList.add('fading');
+        }, 1250);
+        matchOverlayTimer = setTimeout(() => {
+          el.matchOverlay.classList.remove('active', 'fading');
+        }, 1680);
+      }
+
+      function openEndConfirm() {
+        el.endConfirmBackdrop.classList.add('open');
+        haptic(12);
+      }
+
+      function closeEndConfirm() {
+        el.endConfirmBackdrop.classList.remove('open');
+      }
+
+      el.nextStrangerBtn.addEventListener('click', () => {
+        closeEndConfirm();
+        endCurrentChat(true);
+      });
+
+      el.endChatBtn.addEventListener('click', () => {
+        if (state.chatActive) {
+          openEndConfirm();
+        } else {
+          switchView('lobby');
+        }
+      });
+
+      el.cancelEndBtn.addEventListener('click', () => closeEndConfirm());
+      el.confirmEndBtn.addEventListener('click', () => {
+        closeEndConfirm();
+        endCurrentChat(false);
+      });
+      el.endConfirmBackdrop.addEventListener('click', (e) => {
+        if (e.target === el.endConfirmBackdrop) closeEndConfirm();
+      });
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && el.endConfirmBackdrop.classList.contains('open')) {
+          closeEndConfirm();
+        }
+      });
+
       el.findNewBtn.addEventListener('click', () => startSearching(state.myGender));
       el.goHomeBtn.addEventListener('click', () => switchView('lobby'));
 
