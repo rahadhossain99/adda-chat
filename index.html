@@ -930,6 +930,26 @@
       background-color: var(--secondary-container);
     }
 
+    .partner-avatar.status-online {
+      box-shadow: 0 0 0 2.5px var(--surface-container-low), 0 0 0 4.5px #16A34A, 0 0 12px rgba(22, 163, 74, 0.45);
+      animation: avatarOnlineGlow 2.4s ease-in-out infinite;
+    }
+
+    @keyframes avatarOnlineGlow {
+      0%, 100% { box-shadow: 0 0 0 2.5px var(--surface-container-low), 0 0 0 4.5px #16A34A, 0 0 8px rgba(22, 163, 74, 0.35); }
+      50% { box-shadow: 0 0 0 2.5px var(--surface-container-low), 0 0 0 5px #22C55E, 0 0 16px rgba(34, 197, 94, 0.58); }
+    }
+
+    .partner-avatar.status-offline {
+      box-shadow: 0 0 0 2.5px var(--surface-container-low), 0 0 0 4.5px #DC2626, 0 0 12px rgba(220, 38, 38, 0.42);
+      animation: none;
+    }
+
+    .partner-status.offline {
+      color: var(--error);
+      font-weight: 600;
+    }
+
     .partner-meta { min-width: 0; }
 
     .partner-name-row {
@@ -1575,7 +1595,39 @@
     .msg-row.me .msg-reaction { margin-right: 44px; }
     .msg-row.them .reaction-tray { margin-left: 36px; }
     .msg-row.me .reaction-tray { margin-right: 36px; }
-    .reaction-tray { flex-wrap: wrap; max-width: calc(100vw - 56px); }
+    .reaction-tray {
+      flex-direction: column !important;
+      align-items: stretch !important;
+      gap: 6px !important;
+      padding: 8px 10px !important;
+      border-radius: 20px !important;
+      max-width: calc(100vw - 52px);
+    }
+    .reaction-emoji-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 2px;
+    }
+    .reaction-tray .react-opt {
+      width: 32px;
+      height: 32px;
+      font-size: 18px;
+    }
+    .reaction-action-row {
+      display: flex;
+      border-top: 1px solid rgba(128, 128, 140, 0.16);
+      padding-top: 6px;
+    }
+    .reaction-action-row .react-reply-btn {
+      width: 100%;
+      margin-left: 0;
+      padding: 7px 12px;
+      border-radius: 12px;
+      justify-content: center;
+      font-size: 12.5px;
+      background-color: var(--surface-container-low);
+    }
 
     @keyframes popIn {
       from { transform: scale(0.4); opacity: 0; }
@@ -3430,7 +3482,7 @@
         state.activeReactionMsgId = null;
 
         const isFemale = partner.gender === 'female';
-        el.partnerAvatar.className = 'partner-avatar ' + partner.gender;
+        el.partnerAvatar.className = 'partner-avatar ' + partner.gender + ' status-online';
         el.partnerAvatarImg.src = isFemale ? FEMALE_AVATAR_URI : MALE_AVATAR_URI;
         el.partnerAvatarImg.alt = isFemale ? 'নারী সঙ্গী' : 'পুরুষ সঙ্গী';
         el.partnerName.textContent = 'অচেনা বন্ধু';
@@ -3790,6 +3842,9 @@
 
         const tray = document.createElement('div');
         tray.className = 'reaction-tray';
+
+        const emojiRow = document.createElement('div');
+        emojiRow.className = 'reaction-emoji-row';
         ['❤️', '😂', '😮', '😢', '😡', '👍', '🔥', '🥰'].forEach((emoji) => {
           const btn = document.createElement('button');
           btn.type = 'button';
@@ -3801,12 +3856,15 @@
             tray.remove();
             state.activeReactionMsgId = null;
           });
-          tray.appendChild(btn);
+          emojiRow.appendChild(btn);
         });
+
+        const actionRow = document.createElement('div');
+        actionRow.className = 'reaction-action-row';
         const replyBtn = document.createElement('button');
         replyBtn.type = 'button';
         replyBtn.className = 'react-reply-btn';
-        replyBtn.innerHTML = SVG_REPLY_ICON + '<span>রিপ্লাই</span>';
+        replyBtn.innerHTML = SVG_REPLY_ICON + '<span>রিপ্লাই দিন</span>';
         replyBtn.addEventListener('click', (e) => {
           e.stopPropagation();
           tray.remove();
@@ -3814,7 +3872,10 @@
           const targetObj = msgObj || state.messages.find((m) => m.id === msgId);
           setReplyTarget(targetObj);
         });
-        tray.appendChild(replyBtn);
+        actionRow.appendChild(replyBtn);
+
+        tray.appendChild(emojiRow);
+        tray.appendChild(actionRow);
         tray.addEventListener('click', (e) => e.stopPropagation());
         row.appendChild(tray);
         scrollMessagesToBottom();
@@ -4060,7 +4121,8 @@
         if (isUserBlocked()) {
           showToast('৫/৫ সতর্কতা পূর্ণ হয়েছে! ১ ঘণ্টার জন্য আপনার চ্যাট সীমাবদ্ধ করা হয়েছে।');
           if (state.chatActive) {
-            setTimeout(() => endCurrentChat(false), 650);
+            // Immediately notify partner with normal leave signal so they see standard disconnect & red ring
+            endCurrentChat(false);
           } else {
             switchView('lobby');
           }
@@ -4122,7 +4184,9 @@
         if (state.firebaseUrl && oldRoom) fbRequest('/r/' + oldRoom, 'DELETE');
 
         playTone('leave');
-        el.partnerStatus.className = 'partner-status';
+        el.partnerAvatar.classList.remove('status-online');
+        el.partnerAvatar.classList.add('status-offline');
+        el.partnerStatus.className = 'partner-status offline';
         el.partnerStatus.textContent = 'বিচ্ছিন্ন';
         el.composerWrap.classList.add('hidden');
         el.icebreakersRow.classList.add('hidden');
