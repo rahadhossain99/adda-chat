@@ -303,20 +303,31 @@
       transform: translateY(0) scale(1);
     }
 
-    /* ==================== LOBBY VIEW ==================== */
+    /* ==================== LOBBY VIEW (M3 EXPRESSIVE FLAGSHIP) ==================== */
     .lobby-view {
       overflow-y: auto;
-      padding: 12px 20px 28px;
+      padding: 14px 20px 28px;
       justify-content: center;
       align-items: center;
     }
 
     .lobby-inner {
       width: 100%;
-      max-width: 520px;
+      max-width: 480px;
       display: flex;
       flex-direction: column;
-      gap: 22px;
+      gap: 20px;
+    }
+
+    .lobby-view.active .stagger-1 { animation: lobbyRise 520ms 20ms var(--spring-default-spatial) both; }
+    .lobby-view.active .stagger-2 { animation: lobbyRise 540ms 90ms var(--spring-default-spatial) both; }
+    .lobby-view.active .stagger-3 { animation: lobbyRise 540ms 150ms var(--spring-default-spatial) both; }
+    .lobby-view.active .stagger-4 { animation: lobbyRise 540ms 210ms var(--spring-default-spatial) both; }
+    .lobby-view.active .stagger-5 { animation: lobbyRise 540ms 270ms var(--spring-default-spatial) both; }
+
+    @keyframes lobbyRise {
+      0% { opacity: 0; transform: translateY(18px) scale(0.97); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
     }
 
     .hero-block {
@@ -324,7 +335,104 @@
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 11px;
+      gap: 10px;
+    }
+
+    /* Sculptural M3 Expressive Dual-Avatar Floating Emblem */
+    .hero-emblem-stage {
+      position: relative;
+      width: 158px;
+      height: 82px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 4px;
+    }
+
+    .hero-halo {
+      position: absolute;
+      width: 124px;
+      height: 54px;
+      border-radius: 999px;
+      background: linear-gradient(120deg, var(--primary-container), var(--secondary-container));
+      opacity: 0.65;
+      filter: blur(18px);
+      animation: haloBreath 4.6s ease-in-out infinite;
+    }
+
+    @keyframes haloBreath {
+      0%, 100% { transform: scale(0.94); opacity: 0.52; }
+      50% { transform: scale(1.08); opacity: 0.78; }
+    }
+
+    .hero-av {
+      position: relative;
+      width: 66px;
+      height: 66px;
+      padding: 3px;
+      background-color: var(--surface);
+      overflow: hidden;
+      flex-shrink: 0;
+      will-change: transform;
+    }
+
+    .hero-av img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .hero-av.boy {
+      border-radius: 22px;
+      background-color: var(--primary-container);
+      margin-right: -12px;
+      z-index: 2;
+      animation: heroFloatLeft 4.2s ease-in-out infinite;
+    }
+
+    .hero-av.boy img { border-radius: 19px; }
+
+    .hero-av.girl {
+      border-radius: 999px;
+      background-color: var(--secondary-container);
+      margin-left: -12px;
+      z-index: 3;
+      animation: heroFloatRight 4.2s ease-in-out infinite;
+    }
+
+    .hero-av.girl img { border-radius: 999px; }
+
+    @keyframes heroFloatLeft {
+      0%, 100% { transform: translateY(0px) rotate(-4deg); }
+      50% { transform: translateY(-6px) rotate(-1.5deg); }
+    }
+
+    @keyframes heroFloatRight {
+      0%, 100% { transform: translateY(-4px) rotate(4deg); }
+      50% { transform: translateY(3px) rotate(1.5deg); }
+    }
+
+    .hero-spark-badge {
+      position: absolute;
+      bottom: 2px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 28px;
+      height: 28px;
+      border-radius: 999px;
+      background-color: var(--tertiary);
+      color: var(--on-tertiary);
+      border: 3px solid var(--surface);
+      display: grid;
+      place-items: center;
+      z-index: 4;
+      animation: sparkPulse 2.8s ease-in-out infinite;
+    }
+
+    @keyframes sparkPulse {
+      0%, 100% { transform: translateX(-50%) scale(1); }
+      50% { transform: translateX(-50%) scale(1.1); }
     }
 
     .hero-badge-row {
@@ -337,26 +445,28 @@
       color: var(--on-amber-container);
       font-size: 12px;
       font-weight: 600;
+      letter-spacing: 0.01em;
     }
 
     .hero-title {
       font-family: var(--font-serif);
-      font-size: clamp(28px, 6vw, 40px);
+      font-size: clamp(28px, 6.2vw, 39px);
       font-weight: 800;
-      line-height: 1.28;
-      letter-spacing: -0.015em;
+      line-height: 1.26;
+      letter-spacing: -0.02em;
       color: var(--on-surface);
     }
 
     .hero-title span { color: var(--primary); }
 
     .hero-desc {
-      font-size: 15px;
+      font-size: 14.5px;
       color: var(--on-surface-variant);
-      max-width: 420px;
+      max-width: 390px;
       line-height: 1.6;
     }
 
+    /* M3 Expressive Segmented Tonal Stat Strip */
     .live-strip {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
@@ -367,21 +477,23 @@
 
     .stat-cell {
       background-color: var(--surface-container-low);
-      padding: 12px 10px;
+      padding: 13px 10px;
       text-align: center;
       display: flex;
       flex-direction: column;
       gap: 2px;
+      transition: background-color 200ms ease, transform 280ms var(--spring-fast-spatial);
     }
 
-    .stat-cell:first-child { border-radius: var(--radius-xl) var(--radius-xs) var(--radius-xs) var(--radius-xl); }
-    .stat-cell:last-child { border-radius: var(--radius-xs) var(--radius-xl) var(--radius-xl) var(--radius-xs); }
+    .stat-cell:first-child { border-radius: 22px 6px 6px 22px; }
+    .stat-cell:nth-child(2) { border-radius: 6px; }
+    .stat-cell:last-child { border-radius: 6px 22px 22px 6px; }
 
     .stat-value {
-      font-size: 18px;
+      font-size: 20px;
       font-weight: 700;
       font-variant-numeric: tabular-nums;
-      line-height: 1.25;
+      line-height: 1.2;
     }
 
     .stat-cell.c-total .stat-value { color: var(--tertiary); }
@@ -390,7 +502,7 @@
 
     .stat-label {
       font-size: 11px;
-      font-weight: 500;
+      font-weight: 600;
       color: var(--on-surface-variant);
     }
 
@@ -402,7 +514,7 @@
 
     .gender-prompt {
       text-align: center;
-      font-size: 14px;
+      font-size: 13.5px;
       font-weight: 600;
       color: var(--on-surface-variant);
     }
@@ -416,8 +528,8 @@
     .gender-tile {
       position: relative;
       border: none;
-      border-radius: var(--radius-2xl);
-      padding: 18px 14px 16px;
+      border-radius: 28px;
+      padding: 20px 14px 16px;
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -433,7 +545,7 @@
       flex-direction: column;
       align-items: center;
       gap: 12px;
-      padding: 6px 0;
+      padding: 4px 0;
     }
 
     .returning-box.visible {
@@ -442,8 +554,9 @@
 
     .start-main-btn {
       width: 100%;
-      max-width: 300px;
-      padding: 15px 28px;
+      max-width: 310px;
+      height: 56px;
+      padding: 0 28px;
       border-radius: var(--radius-full);
       border: none;
       background-color: var(--primary);
@@ -459,26 +572,32 @@
       transition: transform 320ms var(--spring-fast-spatial), border-radius 320ms var(--spring-fast-spatial), filter 180ms ease;
     }
 
-    .start-main-btn:hover { filter: brightness(1.06); }
-    .start-main-btn:active { transform: scale(0.96); border-radius: var(--radius-lg); }
+    .start-main-btn:hover { filter: brightness(1.07); transform: translateY(-2px); }
+    .start-main-btn:active { transform: scale(0.96); border-radius: 20px; }
+
+    .start-main-btn .cta-arrow {
+      transition: transform 280ms var(--spring-fast-spatial);
+    }
+    .start-main-btn:hover .cta-arrow { transform: translateX(4px); }
 
     .saved-gender-link {
       border: none;
-      background: transparent;
+      background-color: var(--surface-container-low);
       color: var(--on-surface-variant);
       font-family: var(--font-sans);
-      font-size: 13px;
-      font-weight: 500;
+      font-size: 12.5px;
+      font-weight: 600;
       cursor: pointer;
-      padding: 4px 10px;
+      padding: 7px 14px;
       border-radius: var(--radius-full);
-      transition: background-color 160ms ease;
+      transition: background-color 180ms ease, transform 220ms var(--spring-fast-spatial);
     }
 
     .saved-gender-link:hover {
-      background-color: var(--surface-container-low);
+      background-color: var(--surface-container);
       color: var(--on-surface);
     }
+    .saved-gender-link:active { transform: scale(0.96); }
 
     .gender-tile.male {
       background-color: var(--primary-container);
@@ -491,33 +610,42 @@
     }
 
     .gender-tile:hover { transform: translateY(-3px); border-radius: 24px; }
-    .gender-tile:active { transform: scale(0.95); border-radius: 44px; }
+    .gender-tile:active { transform: scale(0.95); border-radius: 40px; }
 
     .gender-avatar-shape {
-      width: 52px;
-      height: 52px;
+      width: 60px;
+      height: 60px;
+      padding: 3px;
+      overflow: hidden;
       display: grid;
       place-items: center;
       transition: transform 420ms var(--spring-default-spatial), border-radius 420ms var(--spring-default-spatial);
     }
 
+    .gender-avatar-shape img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
     .gender-tile.male .gender-avatar-shape {
       background-color: var(--primary);
-      color: var(--on-primary);
-      border-radius: 24px;
+      border-radius: 22px;
     }
+    .gender-tile.male .gender-avatar-shape img { border-radius: 19px; }
 
     .gender-tile.female .gender-avatar-shape {
       background-color: var(--secondary);
-      color: var(--on-secondary);
       border-radius: 999px;
     }
+    .gender-tile.female .gender-avatar-shape img { border-radius: 999px; }
 
-    .gender-tile:hover .gender-avatar-shape { transform: scale(1.08) rotate(-4deg); }
+    .gender-tile:hover .gender-avatar-shape { transform: scale(1.08) rotate(-3deg); }
 
     .gender-name {
       font-family: var(--font-serif);
-      font-size: 22px;
+      font-size: 21px;
       font-weight: 700;
       line-height: 1.2;
     }
@@ -525,32 +653,37 @@
     .gender-sub {
       font-size: 12px;
       font-weight: 600;
-      opacity: 0.82;
+      opacity: 0.86;
       display: inline-flex;
       align-items: center;
       gap: 4px;
-      padding: 4px 10px;
+      padding: 4px 11px;
       border-radius: var(--radius-full);
-      background-color: rgba(255, 255, 255, 0.45);
+      background-color: rgba(255, 255, 255, 0.5);
     }
 
-    [data-theme="dark"] .gender-sub { background-color: rgba(0, 0, 0, 0.22); }
+    [data-theme="dark"] .gender-sub { background-color: rgba(0, 0, 0, 0.24); }
 
-    .priority-note {
+    .trust-pills {
       display: flex;
-      align-items: center;
+      flex-wrap: wrap;
       justify-content: center;
       gap: 8px;
-      padding: 11px 16px;
-      border-radius: var(--radius-xl);
-      background-color: var(--surface-container-low);
-      color: var(--on-surface-variant);
-      font-size: 13px;
-      font-weight: 500;
-      text-align: center;
     }
 
-    .priority-note svg { color: var(--tertiary); flex-shrink: 0; }
+    .trust-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 13px;
+      border-radius: var(--radius-full);
+      background-color: var(--surface-container-low);
+      color: var(--on-surface-variant);
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .trust-pill svg { color: var(--tertiary); flex-shrink: 0; }
 
     /* ==================== PROFESSIONAL CONNECTING VIEW ==================== */
     .connecting-view {
@@ -1018,6 +1151,94 @@
     }
     [data-theme="dark"] .msg-status.seen {
       color: #5EEAD4;
+    }
+
+    .msg-mini-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 22px;
+      height: 22px;
+      border: none;
+      border-radius: 999px;
+      background: transparent;
+      color: var(--on-surface-variant);
+      cursor: pointer;
+      padding: 0;
+      opacity: 0.72;
+      transition: opacity 160ms ease, background-color 160ms ease, color 160ms ease, transform 200ms var(--spring-fast-spatial);
+    }
+
+    .msg-mini-btn:hover {
+      opacity: 1;
+      background-color: var(--surface-container-high);
+      color: var(--on-surface);
+    }
+
+    .msg-mini-btn:active { transform: scale(0.88); }
+    .msg-mini-btn.copied { color: var(--tertiary); opacity: 1; }
+
+    .composer-box.shake-warn {
+      animation: inputShake 360ms ease;
+      background-color: var(--error-container);
+    }
+
+    @keyframes inputShake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-6px); }
+      40% { transform: translateX(6px); }
+      60% { transform: translateX(-4px); }
+      80% { transform: translateX(4px); }
+    }
+
+    .restriction-pill {
+      padding: 5px 11px;
+      border-radius: var(--radius-full);
+      font-size: 12px;
+      font-weight: 700;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .restriction-pill.safe {
+      background-color: var(--tertiary-container);
+      color: var(--on-tertiary-container);
+    }
+
+    .restriction-pill.warn {
+      background-color: var(--amber-container);
+      color: var(--on-amber-container);
+    }
+
+    .restriction-pill.blocked {
+      background-color: var(--error-container);
+      color: var(--on-error-container);
+    }
+
+    .blocked-banner {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      padding: 18px 16px;
+      border-radius: var(--radius-2xl);
+      background-color: var(--error-container);
+      color: var(--on-error-container);
+      text-align: center;
+    }
+
+    .blocked-banner.visible { display: flex; }
+
+    .blocked-banner-title {
+      font-family: var(--font-serif);
+      font-size: 17px;
+      font-weight: 700;
+    }
+
+    .blocked-banner-desc {
+      font-size: 13px;
+      line-height: 1.5;
+      opacity: 0.92;
     }
 
     @keyframes seenPop {
@@ -1967,19 +2188,27 @@
     </header>
 
     <main class="views-stage">
-      <!-- 1. FIRST-TIME GENDER LOBBY VIEW -->
+      <!-- 1. M3 EXPRESSIVE HOME LOBBY VIEW -->
       <section class="view lobby-view active" id="lobbyView">
         <div class="lobby-inner">
           <div class="hero-block">
-            <div class="hero-badge-row">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
-              <span>লগইন ছাড়াই অটো কানেক্ট</span>
+            <div class="hero-emblem-stage stagger-1" aria-hidden="true">
+              <div class="hero-halo"></div>
+              <div class="hero-av boy"><img id="heroBoyImg" src="" alt="" /></div>
+              <div class="hero-av girl"><img id="heroGirlImg" src="" alt="" /></div>
+              <div class="hero-spark-badge">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
+              </div>
             </div>
-            <h1 class="hero-title">এক ট্যাপেই শুরু হোক <span>অচেনা গল্প</span></h1>
-            <p class="hero-desc">শুধু প্রথমবার আপনার জেন্ডার সিলেক্ট করুন—এরপর প্রতিবার ঢুকলেই অটোমেটিক চ্যাট শুরু হবে। চাইলে পরে সেটিংস থেকে বদলাতে পারবেন।</p>
+            <div class="hero-badge-row stagger-1">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+              <span>লগইন ছাড়াই তাৎক্ষণিক চ্যাট</span>
+            </div>
+            <h1 class="hero-title stagger-2">এক ট্যাপেই শুরু হোক <span>অচেনা গল্প</span></h1>
+            <p class="hero-desc stagger-2">পরিচয় গোপন রেখে নতুন মানুষের সাথে নিরাপদ ও প্রাণবন্ত আড্ডা—কোনো চ্যাট হিস্ট্রি সেভ হয় না।</p>
           </div>
 
-          <div class="live-strip">
+          <div class="live-strip stagger-3">
             <div class="stat-cell c-total">
               <span class="stat-value" id="statTotal">১</span>
               <span class="stat-label">মোট অনলাইন</span>
@@ -1994,24 +2223,25 @@
             </div>
           </div>
 
-          <div class="returning-box" id="returningStartBox">
+          <div class="blocked-banner stagger-4" id="blockedBanner">
+            <div class="blocked-banner-title">চ্যাট সাময়িকভাবে ব্লক করা হয়েছে (৫/৫)</div>
+            <div class="blocked-banner-desc">৫ বার অশালীন শব্দ ব্যবহার করায় আপনার অ্যাক্সেস সীমাবদ্ধ করা হয়েছে। ব্রাউজার ক্যাশ ক্লিয়ার করলে পুনরায় শালীনভাবে ব্যবহার করতে পারবেন।</div>
+          </div>
+
+          <div class="returning-box stagger-4" id="returningStartBox">
             <button class="start-main-btn" id="startChatMainBtn" type="button">
-              <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
               <span>চ্যাট শুরু করুন</span>
+              <svg class="cta-arrow" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
             </button>
             <button class="saved-gender-link" id="savedGenderLinkBtn" type="button">আপনার পরিচয়: পুরুষ • সেটিংস থেকে বদলান</button>
           </div>
 
-          <div class="gender-section" id="genderSection">
-            <div class="gender-prompt">প্রথমবার আপনার পরিচয় দিন</div>
+          <div class="gender-section stagger-4" id="genderSection">
+            <div class="gender-prompt">প্রথমবার আপনার পরিচয় সিলেক্ট করুন</div>
             <div class="gender-grid">
               <button class="gender-tile male" id="selectMaleBtn" type="button">
                 <div class="gender-avatar-shape">
-                  <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                    <circle cx="10" cy="14" r="5"/>
-                    <path d="M19 5l-5.4 5.4"/>
-                    <path d="M15 5h4v4"/>
-                  </svg>
+                  <img id="tileMaleImg" src="" alt="পুরুষ" />
                 </div>
                 <span class="gender-name">পুরুষ</span>
                 <span class="gender-sub">Male • চ্যাট শুরু</span>
@@ -2019,11 +2249,7 @@
 
               <button class="gender-tile female" id="selectFemaleBtn" type="button">
                 <div class="gender-avatar-shape">
-                  <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                    <circle cx="12" cy="9" r="5"/>
-                    <path d="M12 14v7"/>
-                    <path d="M9 18h6"/>
-                  </svg>
+                  <img id="tileFemaleImg" src="" alt="নারী" />
                 </div>
                 <span class="gender-name">নারী</span>
                 <span class="gender-sub">Female • চ্যাট শুরু</span>
@@ -2031,11 +2257,19 @@
             </div>
           </div>
 
-          <div class="priority-note">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
-            </svg>
-            <span>স্মার্ট ম্যাচিং: পুরুষ ও নারীর মধ্যে আগে ম্যাচ হবে, না থাকলে যেকোনো ফ্রি সঙ্গীর সাথে</span>
+          <div class="trust-pills stagger-5">
+            <span class="trust-pill">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+              <span>১০০% গোপন</span>
+            </span>
+            <span class="trust-pill">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+              <span>স্মার্ট ম্যাচিং</span>
+            </span>
+            <span class="trust-pill">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+              <span>কোনো হিস্ট্রি নেই</span>
+            </span>
           </div>
         </div>
       </section>
@@ -2245,6 +2479,14 @@
           </div>
           <button class="m3-switch" id="themeSwitch" type="button" aria-label="ডার্ক থিম টগল"></button>
         </div>
+
+        <div class="seg-item">
+          <div>
+            <div class="seg-title">নিরাপত্তা ও সতর্কতা</div>
+            <div class="seg-desc" id="restrictionStatusDesc">অশালীন শব্দ ব্যবহারে ৫ বার সতর্কতার পর অটো-ব্লক হবে</div>
+          </div>
+          <span class="restriction-pill safe" id="restrictionStatusBadge">নিরাপদ ০/৫</span>
+        </div>
       </div>
     </div>
   </div>
@@ -2378,6 +2620,7 @@
         unseenIncomingIds: [],
         lastTypingSentAt: 0,
         replyTo: null,
+        badStrikes: 0,
         activeReactionMsgId: null,
 
         pc: null,
@@ -2465,6 +2708,10 @@
         setFemaleBtn: document.getElementById('setFemaleBtn'),
         soundSwitch: document.getElementById('soundSwitch'),
         themeSwitch: document.getElementById('themeSwitch'),
+        restrictionStatusBadge: document.getElementById('restrictionStatusBadge'),
+        restrictionStatusDesc: document.getElementById('restrictionStatusDesc'),
+        blockedBanner: document.getElementById('blockedBanner'),
+        composerBox: document.querySelector('.composer-box'),
         toastEl: document.getElementById('toastEl')
       };
 
@@ -3025,6 +3272,12 @@
       }
 
       function startSearching(gender) {
+        if (isUserBlocked()) {
+          syncRestrictionUI();
+          switchView('lobby');
+          showToast('৫/৫ সতর্কতার কারণে চ্যাট ব্লক করা হয়েছে');
+          return;
+        }
         clearSearchTimers();
         closeWebRTC();
         if (gender) saveGenderPreference(gender);
@@ -3386,6 +3639,32 @@
           meta.appendChild(statusSpan);
         }
 
+        const copyBtn = document.createElement('button');
+        copyBtn.type = 'button';
+        copyBtn.className = 'msg-mini-btn';
+        copyBtn.title = 'মেসেজ কপি করুন';
+        copyBtn.setAttribute('aria-label', 'মেসেজ কপি করুন');
+        const copyIconSvg = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>';
+        const copiedIconSvg = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>';
+        copyBtn.innerHTML = copyIconSvg;
+        copyBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          copyMessageText(text, copyBtn, copyIconSvg, copiedIconSvg);
+        });
+        meta.appendChild(copyBtn);
+
+        const reactMiniBtn = document.createElement('button');
+        reactMiniBtn.type = 'button';
+        reactMiniBtn.className = 'msg-mini-btn';
+        reactMiniBtn.title = 'রিঅ্যাক্ট করুন';
+        reactMiniBtn.setAttribute('aria-label', 'রিঅ্যাক্ট করুন');
+        reactMiniBtn.innerHTML = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><line x1="9" y1="9" x2="9.01" y2="9"/><line x1="15" y1="9" x2="15.01" y2="9"/></svg>';
+        reactMiniBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          toggleReactionTray(msgId, row, msgObj);
+        });
+        meta.appendChild(reactMiniBtn);
+
         row.appendChild(bodyLine);
         row.appendChild(meta);
 
@@ -3399,7 +3678,6 @@
           el.downloadChatBtn.classList.add('visible');
           el.downloadChatDiscBtn.classList.add('visible');
         }
-        if (state.messages.length >= 2) el.icebreakersRow.classList.add('hidden');
         scrollMessagesToBottom();
       }
 
@@ -3415,7 +3693,7 @@
 
         const tray = document.createElement('div');
         tray.className = 'reaction-tray';
-        ['❤️', '😂', '😮', '👍'].forEach((emoji) => {
+        ['❤️', '😂', '😮', '👍', '🔥'].forEach((emoji) => {
           const btn = document.createElement('button');
           btn.type = 'button';
           btn.className = 'react-opt';
@@ -3491,11 +3769,139 @@
         el.messagesList.scrollTop = el.messagesList.scrollHeight;
       }
 
+      /* ==================== COPY HELPER + ZERO-LOAD BAD WORD RESTRICTION (5 STRIKES) ==================== */
+      function copyMessageText(text, btn, defaultSvg, doneSvg) {
+        const done = () => {
+          btn.innerHTML = doneSvg;
+          btn.classList.add('copied');
+          haptic(10);
+          showToast('মেসেজ কপি হয়েছে!');
+          setTimeout(() => {
+            btn.innerHTML = defaultSvg;
+            btn.classList.remove('copied');
+          }, 1400);
+        };
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(done).catch(() => {
+            fallbackCopy(text);
+            done();
+          });
+        } else {
+          fallbackCopy(text);
+          done();
+        }
+      }
+
+      function fallbackCopy(text) {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        try { document.execCommand('copy'); } catch (e) {}
+        ta.remove();
+      }
+
+      const MAX_BAD_STRIKES = 5;
+      const BAD_WORDS_LATIN = [
+        'fuck', 'fucking', 'fucker', 'motherfucker', 'shit', 'bullshit', 'bitch', 'asshole', 'bastard',
+        'dick', 'cock', 'pussy', 'cunt', 'whore', 'slut', 'porn', 'nude', 'nudes', 'sex', 'horny',
+        'choda', 'chudi', 'chud', 'madarchod', 'mc', 'bc', 'banchod', 'behenchod', 'khanki', 'magi',
+        'harami', 'haramjada', 'bal', 'bara', 'bainchod', 'vodai', 'bhodai', 'gandu', 'randi', 'kutta',
+        'shuor', 'suor', 'kuttar', 'chutmarani', 'bokachoda', 'lauda', 'lund', 'chut', 'hijra'
+      ];
+      const BAD_WORDS_BN = [
+        'চোদ', 'চুদি', 'চোদা', 'মাদারচোদ', 'বানচোদ', 'বাইনচোদ', 'খানকি', 'মাগি', 'মাগী',
+        'হারামি', 'হারামজাদা', 'ভোদাই', 'বাল', 'বাড়া', 'কুত্তার', 'শুয়োর', 'শুওর', 'বেশ্যা',
+        'চুতমারানি', 'বকাচোদা', 'রান্ডি', 'লুচ্চা', 'পর্ন', 'সেক্স', 'নুড'
+      ];
+
+      function containsBadWord(text) {
+        const clean = String(text || '').toLowerCase();
+        // Check Bengali script substrings
+        for (let i = 0; i < BAD_WORDS_BN.length; i++) {
+          if (clean.includes(BAD_WORDS_BN[i])) return true;
+        }
+        // Check English / Banglish whole words (normalized punctuation)
+        const tokens = clean.replace(/[^a-z0-9\s]/g, ' ').split(/\s+/).filter(Boolean);
+        for (let i = 0; i < tokens.length; i++) {
+          const w = tokens[i];
+          if (BAD_WORDS_LATIN.includes(w)) return true;
+          if (w.length >= 4 && (w.includes('fuck') || w.includes('chod') || w.includes('chud') || w.includes('khanki') || w.includes('bitch'))) {
+            return true;
+          }
+        }
+        return false;
+      }
+
+      function isUserBlocked() {
+        return state.badStrikes >= MAX_BAD_STRIKES;
+      }
+
+      function syncRestrictionUI() {
+        const s = Math.min(MAX_BAD_STRIKES, state.badStrikes);
+        if (el.restrictionStatusBadge) {
+          el.restrictionStatusBadge.classList.remove('safe', 'warn', 'blocked');
+          if (s === 0) {
+            el.restrictionStatusBadge.classList.add('safe');
+            el.restrictionStatusBadge.textContent = 'নিরাপদ ০/৫';
+            if (el.restrictionStatusDesc) el.restrictionStatusDesc.textContent = 'অশালীন শব্দ ব্যবহারে ৫ বার সতর্কতার পর অটো-ব্লক হবে';
+          } else if (s < MAX_BAD_STRIKES) {
+            el.restrictionStatusBadge.classList.add('warn');
+            el.restrictionStatusBadge.textContent = 'সতর্কতা ' + toBn(s) + '/৫';
+            if (el.restrictionStatusDesc) el.restrictionStatusDesc.textContent = 'আর ' + toBn(MAX_BAD_STRIKES - s) + ' বার অশালীন শব্দ ব্যবহার করলে অটো-ব্লক হয়ে যাবেন';
+          } else {
+            el.restrictionStatusBadge.classList.add('blocked');
+            el.restrictionStatusBadge.textContent = 'ব্লকড ৫/৫';
+            if (el.restrictionStatusDesc) el.restrictionStatusDesc.textContent = '৫ বার অশালীন শব্দ ব্যবহার করায় চ্যাট ব্লক করা হয়েছে';
+          }
+        }
+        const blocked = isUserBlocked();
+        if (el.blockedBanner) el.blockedBanner.classList.toggle('visible', blocked);
+        if (blocked) {
+          el.returningStartBox.classList.remove('visible');
+          el.genderSection.style.display = 'none';
+        }
+      }
+
+      function recordBadWordStrike() {
+        state.badStrikes = Math.min(MAX_BAD_STRIKES, state.badStrikes + 1);
+        try { localStorage.setItem('adda_bad_strikes', String(state.badStrikes)); } catch (e) {}
+        syncRestrictionUI();
+        haptic([25, 40, 25]);
+        if (el.composerBox) {
+          el.composerBox.classList.remove('shake-warn');
+          void el.composerBox.offsetWidth;
+          el.composerBox.classList.add('shake-warn');
+          setTimeout(() => el.composerBox.classList.remove('shake-warn'), 420);
+        }
+        if (isUserBlocked()) {
+          showToast('৫/৫ সতর্কতা পূর্ণ হয়েছে! অশালীন শব্দের কারণে আপনাকে ব্লক করা হয়েছে।');
+          if (state.chatActive) {
+            setTimeout(() => endCurrentChat(false), 650);
+          } else {
+            switchView('lobby');
+          }
+        } else {
+          showToast('অশালীন শব্দ ব্যবহার নিষিদ্ধ! সতর্কতা: ' + toBn(state.badStrikes) + '/৫');
+        }
+      }
+
       function sendCurrentMessage(overrideText) {
         if (!state.chatActive || !state.partner) return;
+        if (isUserBlocked()) {
+          syncRestrictionUI();
+          endCurrentChat(false);
+          return;
+        }
         const raw = typeof overrideText === 'string' ? overrideText : el.messageInput.value;
         const text = raw.trim();
         if (!text) return;
+        if (containsBadWord(text)) {
+          recordBadWordStrike();
+          return;
+        }
 
         const activeReply = state.replyTo ? Object.assign({}, state.replyTo) : null;
         const msgId = 'm' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
@@ -4062,7 +4468,23 @@
         }
       } catch (e) {}
 
+      try {
+        const savedStrikes = parseInt(localStorage.getItem('adda_bad_strikes') || '0', 10);
+        if (!isNaN(savedStrikes) && savedStrikes > 0) state.badStrikes = Math.min(MAX_BAD_STRIKES, savedStrikes);
+      } catch (e) {}
+
+      // Populate home hero & gender tile anime avatars right on startup
+      const heroBoyImg = document.getElementById('heroBoyImg');
+      const heroGirlImg = document.getElementById('heroGirlImg');
+      const tileMaleImg = document.getElementById('tileMaleImg');
+      const tileFemaleImg = document.getElementById('tileFemaleImg');
+      if (heroBoyImg) heroBoyImg.src = MALE_AVATAR_URI;
+      if (heroGirlImg) heroGirlImg.src = FEMALE_AVATAR_URI;
+      if (tileMaleImg) tileMaleImg.src = MALE_AVATAR_URI;
+      if (tileFemaleImg) tileFemaleImg.src = FEMALE_AVATAR_URI;
+
       syncSettingsGenderUI();
+      syncRestrictionUI();
       broadcastLocalPresence();
       updateOnlineCounters(false);
       if (state.firebaseUrl) startCloudLoops();
