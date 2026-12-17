@@ -1013,6 +1013,7 @@
     .messages-scroll {
       flex: 1;
       min-height: 0;
+      overflow-x: hidden;
       overflow-y: auto;
       overscroll-behavior-y: contain;
       -webkit-overflow-scrolling: touch;
@@ -1479,14 +1480,19 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      padding: 1px 7px;
+      padding: 2px 8px;
       border-radius: var(--radius-full);
-      background-color: var(--surface-container);
+      background-color: var(--surface-container-high);
+      border: 2px solid var(--surface);
       font-size: 13px;
-      margin-top: -8px;
-      z-index: 2;
+      line-height: 1.2;
+      margin-top: -10px;
+      z-index: 3;
       animation: popIn 280ms var(--spring-fast-spatial) both;
     }
+
+    .msg-row.them .msg-reaction { margin-left: 44px; }
+    .msg-row.me .msg-reaction { margin-right: 44px; }
 
     @keyframes popIn {
       from { transform: scale(0.4); opacity: 0; }
