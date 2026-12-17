@@ -1,12 +1,12 @@
 # adda-chat
 
-> **Zip2Git** অ্যান্ড্রয়েড অ্যাপের মাধ্যমে `adda-chat-github (15).zip` থেকে স্বয়ংক্রিয়ভাবে আপলোড করা হয়েছে।
+> **Zip2Git** অ্যান্ড্রয়েড অ্যাপের মাধ্যমে `adda-chat-github (17).zip` থেকে স্বয়ংক্রিয়ভাবে আপলোড করা হয়েছে।
 
 ## প্রজেক্ট সারসংক্ষেপ
-- **মোট ফাইল:** 2টি (189.6 KB)
+- **মোট ফাইল:** 2টি (193.5 KB)
 - **ব্রাঞ্চ:** `main`
 - **jsDelivr CDN লিংক:** `https://cdn.jsdelivr.net/gh/rahadhossain99/adda-chat@main/`
 
 ## ফাইল তালিকা
 - `README.md` (2.1 KB)
-- `index.html` (187.4 KB)
+- `index.html` (191.4 KB)

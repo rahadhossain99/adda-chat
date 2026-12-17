@@ -1200,16 +1200,133 @@
     .msg-mini-btn.copied { color: var(--tertiary); opacity: 1; }
 
     .composer-box.shake-warn {
-      animation: inputShake 360ms ease;
+      animation: inputShake 520ms cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
       background-color: var(--error-container);
+      box-shadow: 0 0 0 2.5px rgba(186, 26, 26, 0.34);
+    }
+
+    .composer-box.shake-warn .send-btn {
+      background-color: var(--error);
+      color: #ffffff;
+      transform: scale(0.92);
     }
 
     @keyframes inputShake {
-      0%, 100% { transform: translateX(0); }
-      20% { transform: translateX(-6px); }
-      40% { transform: translateX(6px); }
-      60% { transform: translateX(-4px); }
-      80% { transform: translateX(4px); }
+      0%, 100% { transform: translateX(0) rotate(0deg); }
+      14% { transform: translateX(-8px) rotate(-0.6deg); }
+      28% { transform: translateX(8px) rotate(0.6deg); }
+      42% { transform: translateX(-6px) rotate(-0.4deg); }
+      58% { transform: translateX(5px) rotate(0.4deg); }
+      74% { transform: translateX(-3px) rotate(-0.2deg); }
+      88% { transform: translateX(2px) rotate(0deg); }
+    }
+
+    /* One-time 3-second "What's New" Update Banner */
+    .update-banner {
+      position: fixed;
+      top: calc(14px + env(safe-area-inset-top, 0px));
+      left: 50%;
+      transform: translate(-50%, -140%) scale(0.95);
+      width: min(92vw, 410px);
+      background-color: var(--primary-container);
+      color: var(--on-primary-container);
+      border-radius: 22px;
+      padding: 13px 16px 15px;
+      z-index: 1200;
+      opacity: 0;
+      pointer-events: none;
+      overflow: hidden;
+      border: 1px solid rgba(46, 91, 255, 0.16);
+      transition: transform 420ms cubic-bezier(0.34, 1.56, 0.64, 1), opacity 260ms ease;
+    }
+
+    .update-banner.show {
+      transform: translate(-50%, 0) scale(1);
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .update-banner-inner {
+      display: flex;
+      align-items: flex-start;
+      gap: 11px;
+    }
+
+    .update-banner-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 12px;
+      background-color: var(--primary);
+      color: var(--on-primary);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+
+    .update-banner-icon svg {
+      width: 18px;
+      height: 18px;
+    }
+
+    .update-banner-copy {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .update-banner-title {
+      font-family: 'Noto Serif Bengali', Georgia, serif;
+      font-size: 14px;
+      font-weight: 700;
+      line-height: 1.25;
+      margin-bottom: 3px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .update-banner-tag {
+      font-family: 'Noto Sans Bengali', 'Inter', sans-serif;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: var(--radius-full);
+      background-color: var(--primary);
+      color: var(--on-primary);
+      letter-spacing: 0.2px;
+    }
+
+    .update-banner-desc {
+      font-size: 12px;
+      line-height: 1.45;
+      color: var(--on-primary-container);
+      opacity: 0.9;
+    }
+
+    .update-banner-bar {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 3.5px;
+      background-color: rgba(46, 91, 255, 0.14);
+    }
+
+    .update-banner-bar-fill {
+      height: 100%;
+      width: 100%;
+      background-color: var(--primary);
+      transform-origin: left center;
+      transform: scaleX(1);
+    }
+
+    .update-banner.show .update-banner-bar-fill {
+      animation: updateBannerDrain 3000ms linear forwards;
+    }
+
+    @keyframes updateBannerDrain {
+      from { transform: scaleX(1); }
+      to { transform: scaleX(0); }
     }
 
     .restriction-pill {
@@ -1596,37 +1713,20 @@
     .msg-row.them .reaction-tray { margin-left: 36px; }
     .msg-row.me .reaction-tray { margin-right: 36px; }
     .reaction-tray {
-      flex-direction: column !important;
-      align-items: stretch !important;
-      gap: 6px !important;
       padding: 8px 10px !important;
-      border-radius: 20px !important;
-      max-width: calc(100vw - 52px);
+      border-radius: 22px !important;
+      width: fit-content;
     }
     .reaction-emoji-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 2px;
+      display: grid;
+      grid-template-columns: repeat(4, 38px);
+      gap: 4px 6px;
+      place-items: center;
     }
     .reaction-tray .react-opt {
-      width: 32px;
-      height: 32px;
-      font-size: 18px;
-    }
-    .reaction-action-row {
-      display: flex;
-      border-top: 1px solid rgba(128, 128, 140, 0.16);
-      padding-top: 6px;
-    }
-    .reaction-action-row .react-reply-btn {
-      width: 100%;
-      margin-left: 0;
-      padding: 7px 12px;
-      border-radius: 12px;
-      justify-content: center;
-      font-size: 12.5px;
-      background-color: var(--surface-container-low);
+      width: 38px;
+      height: 36px;
+      font-size: 20px;
     }
 
     @keyframes popIn {
@@ -2657,6 +2757,22 @@
     </div>
   </div>
 
+  <div class="update-banner" id="updateBanner" role="status" aria-live="polite">
+    <div class="update-banner-inner">
+      <div class="update-banner-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 3l1.9 4.6L18.5 9.5l-4.6 1.9L12 16l-1.9-4.6L5.5 9.5l4.6-1.9L12 3z"/>
+          <path d="M19 15l.9 2.1L22 18l-2.1.9L19 21l-.9-2.1L16 18l2.1-.9L19 15z"/>
+        </svg>
+      </div>
+      <div class="update-banner-copy">
+        <div class="update-banner-title">নতুন আপডেট! <span class="update-banner-tag">নতুন</span></div>
+        <div class="update-banner-desc">সঙ্গীর অনলাইন/অফলাইন গ্লো রিং, ৪×২ ইমোজি গ্রিড, সোয়াইপ রিপ্লাই ও স্মার্ট ভাইব্রেশন সতর্কতা যুক্ত হয়েছে।</div>
+      </div>
+    </div>
+    <div class="update-banner-bar"><div class="update-banner-bar-fill"></div></div>
+  </div>
+
   <div class="toast" id="toastEl"></div>
 
   <script>
@@ -2734,6 +2850,16 @@
             gain.gain.exponentialRampToValueAtTime(0.001, now + 0.2);
             osc.start(now);
             osc.stop(now + 0.22);
+          } else if (type === 'warn') {
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(195, now);
+            osc.frequency.exponentialRampToValueAtTime(125, now + 0.11);
+            osc.frequency.setValueAtTime(170, now + 0.13);
+            osc.frequency.exponentialRampToValueAtTime(105, now + 0.24);
+            gain.gain.setValueAtTime(0.09, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.26);
+            osc.start(now);
+            osc.stop(now + 0.27);
           }
         } catch (e) {}
       }
@@ -3859,23 +3985,7 @@
           emojiRow.appendChild(btn);
         });
 
-        const actionRow = document.createElement('div');
-        actionRow.className = 'reaction-action-row';
-        const replyBtn = document.createElement('button');
-        replyBtn.type = 'button';
-        replyBtn.className = 'react-reply-btn';
-        replyBtn.innerHTML = SVG_REPLY_ICON + '<span>রিপ্লাই দিন</span>';
-        replyBtn.addEventListener('click', (e) => {
-          e.stopPropagation();
-          tray.remove();
-          state.activeReactionMsgId = null;
-          const targetObj = msgObj || state.messages.find((m) => m.id === msgId);
-          setReplyTarget(targetObj);
-        });
-        actionRow.appendChild(replyBtn);
-
         tray.appendChild(emojiRow);
-        tray.appendChild(actionRow);
         tray.addEventListener('click', (e) => e.stopPropagation());
         row.appendChild(tray);
         scrollMessagesToBottom();
@@ -4111,12 +4221,13 @@
           try { localStorage.setItem('adda_block_until', String(state.blockUntil)); } catch (e) {}
         }
         syncRestrictionUI();
-        haptic([25, 40, 25]);
+        haptic([65, 45, 90, 45, 65]);
+        playTone('warn');
         if (el.composerBox) {
           el.composerBox.classList.remove('shake-warn');
           void el.composerBox.offsetWidth;
           el.composerBox.classList.add('shake-warn');
-          setTimeout(() => el.composerBox.classList.remove('shake-warn'), 420);
+          setTimeout(() => el.composerBox.classList.remove('shake-warn'), 540);
         }
         if (isUserBlocked()) {
           showToast('৫/৫ সতর্কতা পূর্ণ হয়েছে! ১ ঘণ্টার জন্য আপনার চ্যাট সীমাবদ্ধ করা হয়েছে।');
@@ -4755,6 +4866,23 @@
 
       // Always open on the clean Home screen; connect ONLY when user taps "চ্যাট শুরু করুন"
       switchView('lobby');
+
+      // Show one-time 3-second "What's New" banner once per browser/device
+      (function showOneTimeUpdateBanner() {
+        const UPDATE_KEY = 'adda_seen_update_v2';
+        try {
+          if (localStorage.getItem(UPDATE_KEY) === '1') return;
+          localStorage.setItem(UPDATE_KEY, '1');
+        } catch (e) {}
+        const banner = document.getElementById('updateBanner');
+        if (!banner) return;
+        setTimeout(() => {
+          banner.classList.add('show');
+          setTimeout(() => {
+            banner.classList.remove('show');
+          }, 3000);
+        }, 280);
+      })();
     })();
   </script>
 </body>
