@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://ochena-adda-bd.netlify.app/sitemap.xml
