@@ -1315,8 +1315,8 @@
       width: 7px;
       height: 7px;
       border-radius: 50%;
-      background-color: var(--on-surface-variant);
-      animation: dotBounce 1.15s infinite ease-in-out;
+      background-color: var(--primary);
+      animation: dotBounce 1.05s infinite ease-in-out;
     }
 
     .typing-dot:nth-child(2) { animation-delay: 0.16s; }
@@ -2683,6 +2683,10 @@
 
       async function pushCloudPresence() {
         if (!state.firebaseUrl) return;
+        // Backgrounded idle tabs (not chatting/searching) shouldn't inflate the live online count
+        if (document.visibilityState === 'hidden' && state.view === 'lobby') {
+          return;
+        }
         await fbRequest('/p/' + PEER_ID, 'PUT', {
           g: genderShort(state.myGender),
           s: getMyStatusCode(),
@@ -2723,7 +2727,12 @@
           clearInterval(state.cloudRelayPollTimer);
           state.p2pConnected = true;
           if (state.partner) state.partner.transport = 'p2p';
-          fbRequest('/r/' + roomId, 'DELETE');
+          // Only delete SDP handshake keys — NEVER wipe /in so early messages are never lost!
+          fbRequest('/r/' + roomId + '/o', 'DELETE');
+          fbRequest('/r/' + roomId + '/a', 'DELETE');
+          // Drain any messages or typing sent during the 1-3s WebRTC handshake
+          pollCloudInboxOnce(roomId);
+          setTimeout(() => pollCloudInboxOnce(roomId), 850);
           scheduleCloudPoll();
         };
 
@@ -2768,7 +2777,17 @@
           const pc = new RTCPeerConnection(RTC_CONFIG);
           state.pc = pc;
 
-          // Fast 4.5s fallback to auto-deleting cloud relay if strict NAT blocks P2P
+          // Start lightweight inbox polling right away during handshake so early messages/typing arrive instantly!
+          clearInterval(state.cloudRelayPollTimer);
+          state.cloudRelayPollTimer = setInterval(() => {
+            if (!state.chatActive || state.roomId !== roomId || state.p2pConnected) {
+              clearInterval(state.cloudRelayPollTimer);
+              return;
+            }
+            pollCloudInboxOnce(roomId);
+          }, 850);
+
+          // Fast 4.5s fallback to cloud-relay mode if strict NAT blocks P2P
           state.p2pFallbackTimer = setTimeout(() => {
             if (state.chatActive && state.roomId === roomId && !state.p2pConnected) {
               activateCloudRelayFallback(roomId);
@@ -2884,10 +2903,11 @@
         const freshPeers = {};
         Object.keys(all).forEach((pid) => {
           const p = all[pid];
-          if (p && (pid === PEER_ID || now - (p.t || 0) < 20000)) {
+          const age = now - ((p && p.t) || 0);
+          if (p && (pid === PEER_ID || age < 12000)) {
             p.id = pid;
             freshPeers[pid] = p;
-          } else if (p && now - (p.t || 0) > 40000) {
+          } else if (pid !== PEER_ID && age > 20000) {
             fbRequest('/p/' + pid, 'DELETE');
           }
         });
@@ -2922,7 +2942,7 @@
       function scheduleCloudPoll() {
         clearInterval(state.cloudPollTimer);
         if (!state.firebaseUrl) return;
-        let interval = 5000;
+        let interval = 4500;
         if (state.view === 'connecting') interval = 1600;
         else if (state.view === 'chat' && state.chatActive && state.p2pConnected) interval = 15000;
         state.cloudPollTimer = setInterval(pollCloudPresenceAndMatch, interval);
@@ -2940,6 +2960,31 @@
         if (state.view === 'connecting') tryMatchLocalPeers();
       }, 1200);
 
+      function cleanupOnExit() {
+        if (state.chatActive && state.partner) {
+          if (state.partner.transport === 'tab') {
+            sendLocal({ type: 'CHAT_END', roomId: state.roomId });
+          } else if (state.p2pConnected && state.dc && state.dc.readyState === 'open') {
+            try { state.dc.send(JSON.stringify({ k: 'e' })); } catch (e) {}
+          } else if (state.firebaseUrl && state.roomId) {
+            try {
+              fetch(state.firebaseUrl + '/r/' + state.roomId + '/in/' + state.partner.id + '/end.json', {
+                method: 'PUT',
+                body: JSON.stringify({ k: 'e', ts: Date.now() }),
+                keepalive: true
+              });
+            } catch (e) {}
+          }
+        }
+        sendLocal({ type: 'LEAVE' });
+        if (state.firebaseUrl) {
+          try {
+            fetch(state.firebaseUrl + '/p/' + PEER_ID + '.json', { method: 'DELETE', keepalive: true });
+            fetch(state.firebaseUrl + '/i/' + PEER_ID + '.json', { method: 'DELETE', keepalive: true });
+          } catch (e) {}
+        }
+      }
+      window.addEventListener('pagehide', cleanupOnExit);
       window.addEventListener('beforeunload', () => {
         if (state.chatActive && state.partner) {
           if (state.partner.transport === 'tab') {
@@ -3421,7 +3466,7 @@
             }, 1800);
           }
         } else if (state.firebaseUrl && state.roomId) {
-          const key = packet.i || ('ev' + Date.now().toString(36) + Math.random().toString(36).slice(2, 4));
+          const key = packet.k === 't' ? 'typing' : (packet.i || ('ev' + Date.now().toString(36) + Math.random().toString(36).slice(2, 4)));
           fbRequest('/r/' + state.roomId + '/in/' + state.partner.id + '/' + key, 'PUT', Object.assign({ ts: Date.now() }, packet));
         }
       }
@@ -3943,10 +3988,21 @@
       el.downloadChatDiscBtn.addEventListener('click', () => downloadChatAsPng());
 
       function onAppResumeForeground() {
-        if (document.visibilityState !== 'visible') return;
+        if (document.visibilityState === 'hidden') {
+          // Immediately remove idle backgrounded lobby tab from online count!
+          if (state.view === 'lobby' && state.firebaseUrl) {
+            try {
+              fetch(state.firebaseUrl + '/p/' + PEER_ID + '.json', { method: 'DELETE', keepalive: true });
+            } catch (e) {}
+          }
+          return;
+        }
         flushPendingSeenReceipts();
-        if (state.chatActive && state.roomId && state.firebaseUrl) {
-          pollCloudInboxOnce(state.roomId);
+        if (state.firebaseUrl) {
+          pushCloudPresence();
+          if (state.chatActive && state.roomId) {
+            pollCloudInboxOnce(state.roomId);
+          }
         }
       }
       document.addEventListener('visibilitychange', onAppResumeForeground);
