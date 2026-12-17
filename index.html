@@ -1220,26 +1220,97 @@
       display: none;
       flex-direction: column;
       align-items: center;
-      gap: 8px;
-      padding: 18px 16px;
-      border-radius: var(--radius-2xl);
+      gap: 12px;
+      padding: 22px 18px 20px;
+      border-radius: 28px;
       background-color: var(--error-container);
       color: var(--on-error-container);
       text-align: center;
+      animation: lobbyRise 420ms var(--spring-default-spatial) both;
     }
 
     .blocked-banner.visible { display: flex; }
 
+    .block-ring-wrap {
+      position: relative;
+      width: 96px;
+      height: 96px;
+      display: grid;
+      place-items: center;
+    }
+
+    .block-ring-svg {
+      position: absolute;
+      inset: 0;
+      width: 96px;
+      height: 96px;
+      transform: rotate(-90deg);
+    }
+
+    .block-ring-track {
+      fill: none;
+      stroke: currentColor;
+      opacity: 0.16;
+      stroke-width: 5;
+    }
+
+    .block-ring-prog {
+      fill: none;
+      stroke: var(--error);
+      stroke-width: 5;
+      stroke-linecap: round;
+      stroke-dasharray: 264;
+      stroke-dashoffset: 0;
+      transition: stroke-dashoffset 900ms linear;
+    }
+
+    .block-timer-center {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 1px;
+      z-index: 2;
+    }
+
+    .block-timer-digits {
+      font-family: var(--font-sans);
+      font-size: 20px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: 0.02em;
+      line-height: 1.1;
+      color: var(--on-error-container);
+    }
+
+    .block-timer-digits.tick-pulse {
+      animation: timerTick 320ms var(--spring-fast-spatial);
+    }
+
+    @keyframes timerTick {
+      0% { transform: scale(1); }
+      45% { transform: scale(1.06); }
+      100% { transform: scale(1); }
+    }
+
+    .block-timer-sub {
+      font-size: 10px;
+      font-weight: 700;
+      opacity: 0.72;
+      text-transform: uppercase;
+    }
+
     .blocked-banner-title {
       font-family: var(--font-serif);
-      font-size: 17px;
+      font-size: 18px;
       font-weight: 700;
+      line-height: 1.3;
     }
 
     .blocked-banner-desc {
       font-size: 13px;
-      line-height: 1.5;
-      opacity: 0.92;
+      line-height: 1.55;
+      opacity: 0.9;
+      max-width: 340px;
     }
 
     @keyframes seenPop {
@@ -1480,19 +1551,31 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      padding: 2px 8px;
+      gap: 4px;
+      padding: 2px 9px;
       border-radius: var(--radius-full);
       background-color: var(--surface-container-high);
       border: 2px solid var(--surface);
       font-size: 13px;
-      line-height: 1.2;
+      line-height: 1.25;
       margin-top: -10px;
       z-index: 3;
+      cursor: pointer;
       animation: popIn 280ms var(--spring-fast-spatial) both;
+    }
+
+    .msg-reaction-count {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--on-surface-variant);
+      margin-left: 1px;
     }
 
     .msg-row.them .msg-reaction { margin-left: 44px; }
     .msg-row.me .msg-reaction { margin-right: 44px; }
+    .msg-row.them .reaction-tray { margin-left: 36px; }
+    .msg-row.me .reaction-tray { margin-right: 36px; }
+    .reaction-tray { flex-wrap: wrap; max-width: calc(100vw - 56px); }
 
     @keyframes popIn {
       from { transform: scale(0.4); opacity: 0; }
@@ -2230,8 +2313,18 @@
           </div>
 
           <div class="blocked-banner stagger-4" id="blockedBanner">
-            <div class="blocked-banner-title">চ্যাট সাময়িকভাবে ব্লক করা হয়েছে (৫/৫)</div>
-            <div class="blocked-banner-desc">৫ বার অশালীন শব্দ ব্যবহার করায় আপনার অ্যাক্সেস সীমাবদ্ধ করা হয়েছে। ব্রাউজার ক্যাশ ক্লিয়ার করলে পুনরায় শালীনভাবে ব্যবহার করতে পারবেন।</div>
+            <div class="block-ring-wrap">
+              <svg class="block-ring-svg" viewBox="0 0 96 96">
+                <circle class="block-ring-track" cx="48" cy="48" r="42" />
+                <circle class="block-ring-prog" id="blockRingProg" cx="48" cy="48" r="42" />
+              </svg>
+              <div class="block-timer-center">
+                <span class="block-timer-digits" id="blockTimerDigits">৬০:০০</span>
+                <span class="block-timer-sub">বাকি সময়</span>
+              </div>
+            </div>
+            <div class="blocked-banner-title">চ্যাট ১ ঘণ্টার জন্য সীমাবদ্ধ</div>
+            <div class="blocked-banner-desc">৫ বার অশালীন শব্দ ব্যবহার করায় নিরাপত্তার স্বার্থে আপনার চ্যাট সাময়িকভাবে বন্ধ রাখা হয়েছে। নির্ধারিত সময় শেষ হলেই আবার চালু হবে।</div>
           </div>
 
           <div class="returning-box stagger-4" id="returningStartBox">
@@ -2627,6 +2720,8 @@
         lastTypingSentAt: 0,
         replyTo: null,
         badStrikes: 0,
+        blockUntil: 0,
+        blockTimerInterval: null,
         activeReactionMsgId: null,
 
         pc: null,
@@ -2717,6 +2812,8 @@
         restrictionStatusBadge: document.getElementById('restrictionStatusBadge'),
         restrictionStatusDesc: document.getElementById('restrictionStatusDesc'),
         blockedBanner: document.getElementById('blockedBanner'),
+        blockRingProg: document.getElementById('blockRingProg'),
+        blockTimerDigits: document.getElementById('blockTimerDigits'),
         composerBox: document.querySelector('.composer-box'),
         toastEl: document.getElementById('toastEl')
       };
@@ -3581,6 +3678,7 @@
           time: formatTimeBn(new Date()),
           seen: false,
           reaction: '',
+          reactions: { me: '', them: '' },
           replyTo: replyTo || null
         };
         state.messages.push(msgObj);
@@ -3622,7 +3720,8 @@
         textNode.textContent = text;
         bubble.appendChild(textNode);
 
-        bubble.addEventListener('click', () => {
+        bubble.addEventListener('click', (e) => {
+          e.stopPropagation();
           if (row.dataset.justSwiped) return;
           toggleReactionTray(msgId, row, msgObj);
         });
@@ -3633,17 +3732,9 @@
 
         const meta = document.createElement('div');
         meta.className = 'msg-meta';
+
         const timeSpan = document.createElement('span');
         timeSpan.textContent = msgObj.time;
-        meta.appendChild(timeSpan);
-
-        if (sender === 'me') {
-          const statusSpan = document.createElement('span');
-          statusSpan.className = 'msg-status';
-          statusSpan.dataset.statusId = msgId;
-          statusSpan.innerHTML = SVG_SENT_TICK;
-          meta.appendChild(statusSpan);
-        }
 
         const copyBtn = document.createElement('button');
         copyBtn.type = 'button';
@@ -3657,19 +3748,19 @@
           e.stopPropagation();
           copyMessageText(text, copyBtn, copyIconSvg, copiedIconSvg);
         });
-        meta.appendChild(copyBtn);
 
-        const reactMiniBtn = document.createElement('button');
-        reactMiniBtn.type = 'button';
-        reactMiniBtn.className = 'msg-mini-btn';
-        reactMiniBtn.title = 'রিঅ্যাক্ট করুন';
-        reactMiniBtn.setAttribute('aria-label', 'রিঅ্যাক্ট করুন');
-        reactMiniBtn.innerHTML = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><line x1="9" y1="9" x2="9.01" y2="9"/><line x1="15" y1="9" x2="15.01" y2="9"/></svg>';
-        reactMiniBtn.addEventListener('click', (e) => {
-          e.stopPropagation();
-          toggleReactionTray(msgId, row, msgObj);
-        });
-        meta.appendChild(reactMiniBtn);
+        if (sender === 'me') {
+          const statusSpan = document.createElement('span');
+          statusSpan.className = 'msg-status';
+          statusSpan.dataset.statusId = msgId;
+          statusSpan.innerHTML = SVG_SENT_TICK;
+          meta.appendChild(copyBtn);
+          meta.appendChild(timeSpan);
+          meta.appendChild(statusSpan);
+        } else {
+          meta.appendChild(timeSpan);
+          meta.appendChild(copyBtn);
+        }
 
         row.appendChild(bodyLine);
         row.appendChild(meta);
@@ -3699,7 +3790,7 @@
 
         const tray = document.createElement('div');
         tray.className = 'reaction-tray';
-        ['❤️', '😂', '😮', '👍', '🔥'].forEach((emoji) => {
+        ['❤️', '😂', '😮', '😢', '😡', '👍', '🔥', '🥰'].forEach((emoji) => {
           const btn = document.createElement('button');
           btn.type = 'button';
           btn.className = 'react-opt';
@@ -3724,6 +3815,7 @@
           setReplyTarget(targetObj);
         });
         tray.appendChild(replyBtn);
+        tray.addEventListener('click', (e) => e.stopPropagation());
         row.appendChild(tray);
         scrollMessagesToBottom();
       }
@@ -3757,18 +3849,41 @@
 
       function applyReaction(msgId, emoji, shouldBroadcast) {
         const row = el.messagesList.querySelector('[data-msg-id="' + msgId + '"]');
-        if (!row) return;
-        let badge = row.querySelector('.msg-reaction');
-        if (!badge) {
-          badge = document.createElement('span');
-          badge.className = 'msg-reaction';
-          row.insertBefore(badge, row.querySelector('.msg-meta'));
-        }
-        badge.textContent = emoji;
         const mObj = state.messages.find((m) => m.id === msgId);
-        if (mObj) mObj.reaction = emoji;
+        if (!row || !mObj) return;
+        if (!mObj.reactions) mObj.reactions = { me: '', them: '' };
+
+        const actor = shouldBroadcast ? 'me' : 'them';
+        // Tapping same emoji again removes your reaction
+        const nextVal = (shouldBroadcast && mObj.reactions[actor] === emoji) ? '' : (emoji || '');
+        mObj.reactions[actor] = nextVal;
+
+        const activeList = [];
+        if (mObj.reactions.me) activeList.push(mObj.reactions.me);
+        if (mObj.reactions.them) activeList.push(mObj.reactions.them);
+
+        let badge = row.querySelector('.msg-reaction');
+        if (activeList.length === 0) {
+          if (badge) badge.remove();
+          mObj.reaction = '';
+        } else {
+          if (!badge) {
+            badge = document.createElement('span');
+            badge.className = 'msg-reaction';
+            badge.title = 'রিঅ্যাকশন বদলাতে ট্যাপ করুন';
+            badge.addEventListener('click', (e) => {
+              e.stopPropagation();
+              toggleReactionTray(msgId, row, mObj);
+            });
+            row.insertBefore(badge, row.querySelector('.msg-meta'));
+          }
+          const uniqueEmojis = Array.from(new Set(activeList));
+          const countHtml = activeList.length > 1 ? '<span class="msg-reaction-count">' + toBn(activeList.length) + '</span>' : '';
+          badge.innerHTML = uniqueEmojis.join('') + countHtml;
+          mObj.reaction = uniqueEmojis.join('') + (activeList.length > 1 ? ' ' + toBn(activeList.length) : '');
+        }
         haptic(8);
-        if (shouldBroadcast) dispatchPeerPacket({ k: 'r', i: msgId, e: emoji });
+        if (shouldBroadcast) dispatchPeerPacket({ k: 'r', i: msgId, e: nextVal });
       }
 
       function scrollMessagesToBottom() {
@@ -3841,39 +3956,99 @@
         return false;
       }
 
+      const BLOCK_DURATION_MS = 60 * 60 * 1000; // 1 hour
+
+      function formatCountdownBn(ms) {
+        const totalSec = Math.max(0, Math.ceil(ms / 1000));
+        const mins = Math.floor(totalSec / 60);
+        const secs = totalSec % 60;
+        return toBn(String(mins).padStart(2, '0')) + ':' + toBn(String(secs).padStart(2, '0'));
+      }
+
       function isUserBlocked() {
-        return state.badStrikes >= MAX_BAD_STRIKES;
+        if (state.blockUntil && Date.now() < state.blockUntil) return true;
+        return false;
+      }
+
+      function updateBlockCountdownTick(pulse) {
+        if (!state.blockUntil) return;
+        const remaining = state.blockUntil - Date.now();
+        if (remaining <= 0) {
+          clearInterval(state.blockTimerInterval);
+          state.blockTimerInterval = null;
+          state.blockUntil = 0;
+          state.badStrikes = 0;
+          try {
+            localStorage.removeItem('adda_block_until');
+            localStorage.setItem('adda_bad_strikes', '0');
+          } catch (e) {}
+          syncRestrictionUI();
+          syncSettingsGenderUI();
+          showToast('সীমাবদ্ধতার সময় শেষ হয়েছে — শালীনভাবে চ্যাট শুরু করুন!');
+          return;
+        }
+        const label = formatCountdownBn(remaining);
+        if (el.blockTimerDigits) {
+          el.blockTimerDigits.textContent = label;
+          if (pulse) {
+            el.blockTimerDigits.classList.remove('tick-pulse');
+            void el.blockTimerDigits.offsetWidth;
+            el.blockTimerDigits.classList.add('tick-pulse');
+          }
+        }
+        if (el.blockRingProg) {
+          const ratio = Math.max(0, Math.min(1, remaining / BLOCK_DURATION_MS));
+          el.blockRingProg.style.strokeDashoffset = String(264 * (1 - ratio));
+        }
+        if (el.restrictionStatusBadge && isUserBlocked()) {
+          el.restrictionStatusBadge.textContent = label + ' বাকি';
+        }
+      }
+
+      function ensureBlockCountdownLoop() {
+        clearInterval(state.blockTimerInterval);
+        if (!isUserBlocked()) return;
+        updateBlockCountdownTick(false);
+        state.blockTimerInterval = setInterval(() => updateBlockCountdownTick(true), 1000);
       }
 
       function syncRestrictionUI() {
+        const blocked = isUserBlocked();
         const s = Math.min(MAX_BAD_STRIKES, state.badStrikes);
         if (el.restrictionStatusBadge) {
           el.restrictionStatusBadge.classList.remove('safe', 'warn', 'blocked');
-          if (s === 0) {
+          if (blocked) {
+            el.restrictionStatusBadge.classList.add('blocked');
+            el.restrictionStatusBadge.textContent = formatCountdownBn(state.blockUntil - Date.now()) + ' বাকি';
+            if (el.restrictionStatusDesc) el.restrictionStatusDesc.textContent = '৫ বার অশালীন শব্দ ব্যবহার করায় ১ ঘণ্টার জন্য চ্যাট সীমাবদ্ধ রয়েছে';
+          } else if (s === 0) {
             el.restrictionStatusBadge.classList.add('safe');
             el.restrictionStatusBadge.textContent = 'নিরাপদ ০/৫';
-            if (el.restrictionStatusDesc) el.restrictionStatusDesc.textContent = 'অশালীন শব্দ ব্যবহারে ৫ বার সতর্কতার পর অটো-ব্লক হবে';
-          } else if (s < MAX_BAD_STRIKES) {
+            if (el.restrictionStatusDesc) el.restrictionStatusDesc.textContent = 'অশালীন শব্দ ব্যবহারে ৫ বার সতর্কতার পর ১ ঘণ্টার জন্য ব্লক হবে';
+          } else {
             el.restrictionStatusBadge.classList.add('warn');
             el.restrictionStatusBadge.textContent = 'সতর্কতা ' + toBn(s) + '/৫';
-            if (el.restrictionStatusDesc) el.restrictionStatusDesc.textContent = 'আর ' + toBn(MAX_BAD_STRIKES - s) + ' বার অশালীন শব্দ ব্যবহার করলে অটো-ব্লক হয়ে যাবেন';
-          } else {
-            el.restrictionStatusBadge.classList.add('blocked');
-            el.restrictionStatusBadge.textContent = 'ব্লকড ৫/৫';
-            if (el.restrictionStatusDesc) el.restrictionStatusDesc.textContent = '৫ বার অশালীন শব্দ ব্যবহার করায় চ্যাট ব্লক করা হয়েছে';
+            if (el.restrictionStatusDesc) el.restrictionStatusDesc.textContent = 'আর ' + toBn(MAX_BAD_STRIKES - s) + ' বার অশালীন শব্দ ব্যবহার করলে ১ ঘণ্টার জন্য ব্লক হবেন';
           }
         }
-        const blocked = isUserBlocked();
         if (el.blockedBanner) el.blockedBanner.classList.toggle('visible', blocked);
         if (blocked) {
           el.returningStartBox.classList.remove('visible');
           el.genderSection.style.display = 'none';
+          ensureBlockCountdownLoop();
+        } else {
+          clearInterval(state.blockTimerInterval);
+          state.blockTimerInterval = null;
         }
       }
 
       function recordBadWordStrike() {
         state.badStrikes = Math.min(MAX_BAD_STRIKES, state.badStrikes + 1);
         try { localStorage.setItem('adda_bad_strikes', String(state.badStrikes)); } catch (e) {}
+        if (state.badStrikes >= MAX_BAD_STRIKES) {
+          state.blockUntil = Date.now() + BLOCK_DURATION_MS;
+          try { localStorage.setItem('adda_block_until', String(state.blockUntil)); } catch (e) {}
+        }
         syncRestrictionUI();
         haptic([25, 40, 25]);
         if (el.composerBox) {
@@ -3883,7 +4058,7 @@
           setTimeout(() => el.composerBox.classList.remove('shake-warn'), 420);
         }
         if (isUserBlocked()) {
-          showToast('৫/৫ সতর্কতা পূর্ণ হয়েছে! অশালীন শব্দের কারণে আপনাকে ব্লক করা হয়েছে।');
+          showToast('৫/৫ সতর্কতা পূর্ণ হয়েছে! ১ ঘণ্টার জন্য আপনার চ্যাট সীমাবদ্ধ করা হয়েছে।');
           if (state.chatActive) {
             setTimeout(() => endCurrentChat(false), 650);
           } else {
@@ -4103,6 +4278,14 @@
 
       el.icebreakersRow.querySelectorAll('.ice-chip').forEach((chip) => {
         chip.addEventListener('click', () => sendCurrentMessage(chip.dataset.msg));
+      });
+
+      document.addEventListener('click', () => {
+        const openTray = el.messagesList.querySelector('.reaction-tray');
+        if (openTray) {
+          openTray.remove();
+          state.activeReactionMsgId = null;
+        }
       });
 
       el.emojiToggleBtn.addEventListener('click', (e) => {
@@ -4475,8 +4658,19 @@
       } catch (e) {}
 
       try {
-        const savedStrikes = parseInt(localStorage.getItem('adda_bad_strikes') || '0', 10);
-        if (!isNaN(savedStrikes) && savedStrikes > 0) state.badStrikes = Math.min(MAX_BAD_STRIKES, savedStrikes);
+        const savedBlockUntil = parseInt(localStorage.getItem('adda_block_until') || '0', 10);
+        if (!isNaN(savedBlockUntil) && savedBlockUntil > Date.now()) {
+          state.blockUntil = savedBlockUntil;
+          state.badStrikes = MAX_BAD_STRIKES;
+        } else if (savedBlockUntil > 0) {
+          localStorage.removeItem('adda_block_until');
+          localStorage.setItem('adda_bad_strikes', '0');
+          state.blockUntil = 0;
+          state.badStrikes = 0;
+        } else {
+          const savedStrikes = parseInt(localStorage.getItem('adda_bad_strikes') || '0', 10);
+          if (!isNaN(savedStrikes) && savedStrikes > 0) state.badStrikes = Math.min(MAX_BAD_STRIKES - 1, savedStrikes);
+        }
       } catch (e) {}
 
       // Populate home hero & gender tile anime avatars right on startup
