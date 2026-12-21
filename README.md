@@ -1,9 +1,9 @@
 # adda-chat
 
-> **Zip2Git** অ্যান্ড্রয়েড অ্যাপের মাধ্যমে `ochena-adda-netlify (7) (3).zip` থেকে স্বয়ংক্রিয়ভাবে আপলোড করা হয়েছে।
+> **Zip2Git** অ্যান্ড্রয়েড অ্যাপের মাধ্যমে `ochena-adda-netlify (7) (4).zip` থেকে স্বয়ংক্রিয়ভাবে আপলোড করা হয়েছে।
 
 ## প্রজেক্ট সারসংক্ষেপ
-- **মোট ফাইল:** 8টি (288.2 KB)
+- **মোট ফাইল:** 8টি (307.7 KB)
 - **ব্রাঞ্চ:** `main`
 - **jsDelivr CDN লিংক:** `https://cdn.jsdelivr.net/gh/rahadhossain99/adda-chat@main/`
 
@@ -11,7 +11,7 @@
 - `_headers` (402 B)
 - `_redirects` (219 B)
 - `google2a1fa80b61b05325.html` (53 B)
-- `index.html` (178.9 KB)
+- `index.html` (198.4 KB)
 - `manifest.webmanifest` (689 B)
 - `og-cover.png` (107.6 KB)
 - `robots.txt` (80 B)
