@@ -11,7 +11,7 @@
   <meta name="author" content="অচেনা আড্ডা (Ochena Adda BD)" />
   <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
   <meta name="googlebot" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
-  <meta name="theme-color" content="#FAF9F6" id="metaThemeColor" />
+  <meta name="theme-color" content="#FFFFFF" id="metaThemeColor" />
   <link rel="canonical" href="https://ochenaaddabd.pages.dev/" />
   <link rel="alternate" hreflang="bn-BD" href="https://ochenaaddabd.pages.dev/" />
   <link rel="alternate" hreflang="en-BD" href="https://ochenaaddabd.pages.dev/" />
@@ -47,45 +47,47 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Bengali:wght@400;500;600;700&family=Noto+Serif+Bengali:wght@600;700;800&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --surface: #FAF9F6;
-      --surface-dim: #F0EDE6;
+      /* Sunlit Pastel-Tonal M3 Expressive Palette on Pure White (#FFFFFF) */
+      --surface: #FFFFFF;
+      --surface-dim: #F5F7FC;
       --surface-container-lowest: #FFFFFF;
-      --surface-container-low: #F6F4EE;
-      --surface-container: #EFECE5;
-      --surface-container-high: #E7E3DA;
-      --surface-container-highest: #DED9CE;
-      --on-surface: #181920;
-      --on-surface-variant: #525563;
-      --outline: #7E8291;
-      --outline-variant: #DDD8CE;
+      --surface-container-low: #F7F9FD;
+      --surface-container: #EFF3FA;
+      --surface-container-high: #E6ECF7;
+      --surface-container-highest: #DCE4F3;
+      --on-surface: #151822;
+      --on-surface-variant: #4F566B;
+      --outline: #7C8499;
+      --outline-variant: #E4E8F2;
 
-      --primary: #324EC4;
+      /* Harmonious 4-Accent Sunlit Pastel-Tonal System */
+      --primary: #3B5BDB;
       --on-primary: #FFFFFF;
-      --primary-container: #DFE6FF;
-      --on-primary-container: #102066;
+      --primary-container: #E8EEFF;
+      --on-primary-container: #132570;
 
-      --secondary: #C94568;
+      --secondary: #D64571;
       --on-secondary: #FFFFFF;
-      --secondary-container: #FFE0E9;
-      --on-secondary-container: #500D24;
+      --secondary-container: #FFE4EE;
+      --on-secondary-container: #5B0F2A;
 
-      --tertiary: #147A6B;
+      --tertiary: #0F8A77;
       --on-tertiary: #FFFFFF;
-      --tertiary-container: #CCF2EA;
-      --on-tertiary-container: #06352E;
+      --tertiary-container: #D5F5EE;
+      --on-tertiary-container: #063C34;
 
-      --amber: #B06512;
-      --amber-container: #FFEDD5;
-      --on-amber-container: #422200;
+      --amber: #C06E0C;
+      --amber-container: #FFF0D4;
+      --on-amber-container: #4A2700;
 
-      --error: #BA2626;
-      --error-container: #FFDAD6;
-      --on-error-container: #410002;
+      --error: #C92A2A;
+      --error-container: #FFE3E3;
+      --on-error-container: #490505;
 
-      --shadow-xs: 0 1px 2px rgba(24, 25, 32, 0.045);
-      --shadow-sm: 0 3px 12px rgba(24, 25, 32, 0.06), 0 1px 2px rgba(24, 25, 32, 0.04);
-      --shadow-md: 0 12px 32px rgba(24, 25, 32, 0.09), 0 2px 8px rgba(24, 25, 32, 0.04);
-      --ring-focus: 0 0 0 3px rgba(50, 78, 196, 0.22);
+      --shadow-xs: 0 1px 2px rgba(21, 24, 34, 0.035);
+      --shadow-sm: 0 2px 10px rgba(21, 24, 34, 0.045), 0 1px 2px rgba(21, 24, 34, 0.03);
+      --shadow-md: 0 10px 28px rgba(21, 24, 34, 0.08), 0 2px 6px rgba(21, 24, 34, 0.03);
+      --ring-focus: 0 0 0 3px rgba(59, 91, 219, 0.22);
 
       --spring-fast-spatial: cubic-bezier(0.34, 1.38, 0.64, 1);
       --spring-default-spatial: cubic-bezier(0.32, 1.24, 0.36, 1);
@@ -103,8 +105,8 @@
 
       --font-serif: 'Noto Serif Bengali', 'Noto Sans Bengali', Georgia, serif;
       --font-sans: 'Noto Sans Bengali', 'Inter', system-ui, -apple-system, sans-serif;
-      --dot-color: rgba(24, 25, 32, 0.055);
-      --bar-bg: rgba(250, 249, 246, 0.86);
+      --dot-color: rgba(59, 91, 219, 0.045);
+      --bar-bg: #FFFFFF;
     }
 
     [data-theme="dark"] {
@@ -148,7 +150,7 @@
       --shadow-md: 0 14px 36px rgba(0, 0, 0, 0.48);
       --ring-focus: 0 0 0 3px rgba(165, 187, 255, 0.28);
       --dot-color: rgba(240, 241, 246, 0.06);
-      --bar-bg: rgba(16, 18, 24, 0.86);
+      --bar-bg: #101218;
     }
 
     *, *::before, *::after {
@@ -215,9 +217,7 @@
       gap: 10px;
       padding: 12px 16px;
       background-color: var(--bar-bg);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
-      border-bottom: 1px solid color-mix(in srgb, var(--outline-variant) 55%, transparent);
+      border-bottom: 1px solid var(--outline-variant);
       z-index: 20;
       flex-shrink: 0;
     }
@@ -424,12 +424,12 @@
 
     .hero-halo {
       position: absolute;
-      width: 128px;
-      height: 54px;
+      width: 184px;
+      height: 92px;
       border-radius: 999px;
-      background: linear-gradient(120deg, var(--primary-container), var(--secondary-container));
-      opacity: 0.72;
-      filter: blur(18px);
+      background: radial-gradient(ellipse at center, color-mix(in srgb, var(--primary-container) 82%, transparent) 0%, color-mix(in srgb, var(--secondary-container) 55%, transparent) 48%, transparent 74%);
+      opacity: 0.9;
+      pointer-events: none;
       animation: haloBreath 4.6s ease-in-out infinite;
     }
     @keyframes haloBreath {
@@ -1857,20 +1857,35 @@
       72% { transform: translateX(5px); }
     }
 
-    /* SETTINGS SHEET */
+    /* SETTINGS SHEET — GPU-Composited Zero-Lag M3 Expressive Sheet */
+    body.modal-open .hero-halo,
+    body.modal-open .hero-card,
+    body.modal-open .hero-spark,
+    body.modal-open .live-dot {
+      animation-play-state: paused !important;
+    }
+
     .scrim {
       position: fixed;
       inset: 0;
-      background-color: rgba(15, 17, 23, 0.42);
+      background-color: rgba(15, 17, 23, 0.36);
       opacity: 0;
+      visibility: hidden;
       pointer-events: none;
-      transition: opacity 220ms ease;
+      will-change: opacity;
+      contain: layout style;
+      transition: opacity 200ms var(--spring-fast-effects), visibility 0ms linear 200ms;
       z-index: 40;
       display: flex;
       align-items: flex-end;
       justify-content: center;
     }
-    .scrim.open { opacity: 1; pointer-events: auto; }
+    .scrim.open {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+      transition: opacity 200ms var(--spring-fast-effects), visibility 0ms linear 0ms;
+    }
 
     .sheet {
       width: 100%;
@@ -1878,29 +1893,33 @@
       background-color: var(--surface);
       border-radius: 30px 30px 0 0;
       padding: 14px 20px calc(26px + env(safe-area-inset-bottom, 0px));
-      transform: translateY(100%);
-      transition: transform 340ms var(--spring-default-spatial);
+      transform: translate3d(0, 100%, 0);
+      will-change: transform;
+      contain: layout style paint;
+      transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1);
       display: flex;
       flex-direction: column;
       gap: 14px;
       max-height: 84dvh;
       overflow-y: auto;
-      box-shadow: var(--shadow-md);
+      overscroll-behavior: contain;
+      -webkit-overflow-scrolling: touch;
+      box-shadow: 0 -8px 28px rgba(21, 24, 34, 0.08);
     }
-    .scrim.open .sheet { transform: translateY(0); }
+    .scrim.open .sheet { transform: translate3d(0, 0, 0); }
 
-    .sheet-handle { width: 38px; height: 4px; border-radius: 999px; background-color: var(--outline-variant); align-self: center; }
+    .sheet-handle { width: 38px; height: 4px; border-radius: 999px; background-color: var(--outline-variant); align-self: center; flex-shrink: 0; }
     .sheet-header { display: flex; align-items: center; justify-content: space-between; }
     .sheet-title { font-family: var(--font-serif); font-size: 20px; font-weight: 700; line-height: 1.35; }
 
-    .segmented-list { display: flex; flex-direction: column; gap: 3px; border-radius: var(--radius-2xl); overflow: hidden; }
+    .segmented-list { display: flex; flex-direction: column; gap: 2px; border-radius: var(--radius-2xl); overflow: hidden; }
     .seg-item {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 12px;
       padding: 14px 16px;
-      background-color: var(--surface-container-lowest);
+      background-color: var(--surface-container-low);
     }
     .seg-item:first-child { border-radius: var(--radius-xl) var(--radius-xl) var(--radius-xs) var(--radius-xs); }
     .seg-item:last-child { border-radius: var(--radius-xs) var(--radius-xs) var(--radius-xl) var(--radius-xl); }
@@ -2896,7 +2915,6 @@
       partnerStatus: document.getElementById('partnerStatus'),
       downloadChatBtn: document.getElementById('downloadChatBtn'),
       downloadChatDiscBtn: document.getElementById('downloadChatDiscBtn'),
-      reportPartnerBtn: document.getElementById('reportPartnerBtn'),
       nextStrangerBtn: document.getElementById('nextStrangerBtn'),
       endChatBtn: document.getElementById('endChatBtn'),
       messagesList: document.getElementById('messagesList'),
@@ -2938,11 +2956,6 @@
       districtSelect: document.getElementById('districtSelect'),
       soundSwitch: document.getElementById('soundSwitch'),
       themeSwitch: document.getElementById('themeSwitch'),
-      restrictionStatusBadge: document.getElementById('restrictionStatusBadge'),
-      restrictionStatusDesc: document.getElementById('restrictionStatusDesc'),
-      blockedBanner: document.getElementById('blockedBanner'),
-      blockRingProg: document.getElementById('blockRingProg'),
-      blockTimerDigits: document.getElementById('blockTimerDigits'),
       composerBox: document.querySelector('.composer-pill'),
       appShell: document.querySelector('.app-shell'),
       warnScreenFlash: document.getElementById('warnScreenFlash'),
@@ -3370,23 +3383,40 @@
       el.divisionSelect.value = state.myDiv || '';
     }
 
+    let lastPopulatedDivCode = '__INIT__';
     function populateDistrictSelect(divCode, selectedDist) {
       if (!el.districtSelect) return;
-      const dv = DIV_MAP[divCode];
+      const normDiv = divCode || '';
+      const dv = DIV_MAP[normDiv];
       if (!dv) {
-        el.districtSelect.innerHTML = '<option value="">আগে বিভাগ দিন</option>';
-        el.districtSelect.disabled = true;
+        if (lastPopulatedDivCode !== '') {
+          el.districtSelect.innerHTML = '<option value="">আগে বিভাগ দিন</option>';
+          el.districtSelect.disabled = true;
+          lastPopulatedDivCode = '';
+        }
         return;
       }
-      el.districtSelect.innerHTML = '<option value="">জেলা সিলেক্ট করুন</option>';
-      dv.districts.forEach(([dc, dn]) => {
-        const opt = document.createElement('option');
-        opt.value = dc;
-        opt.textContent = dn;
-        el.districtSelect.appendChild(opt);
-      });
-      el.districtSelect.disabled = false;
-      el.districtSelect.value = selectedDist && DIST_NAME_MAP[selectedDist] && selectedDist.startsWith(divCode) ? selectedDist : '';
+      if (lastPopulatedDivCode !== normDiv) {
+        const frag = document.createDocumentFragment();
+        const defOpt = document.createElement('option');
+        defOpt.value = '';
+        defOpt.textContent = 'জেলা সিলেক্ট করুন';
+        frag.appendChild(defOpt);
+        dv.districts.forEach(([dc, dn]) => {
+          const opt = document.createElement('option');
+          opt.value = dc;
+          opt.textContent = dn;
+          frag.appendChild(opt);
+        });
+        el.districtSelect.textContent = '';
+        el.districtSelect.appendChild(frag);
+        el.districtSelect.disabled = false;
+        lastPopulatedDivCode = normDiv;
+      }
+      const nextVal = selectedDist && DIST_NAME_MAP[selectedDist] && selectedDist.startsWith(normDiv) ? selectedDist : '';
+      if (el.districtSelect.value !== nextVal) {
+        el.districtSelect.value = nextVal;
+      }
     }
 
     function isLocFilterActive() {
@@ -5162,17 +5192,37 @@
       });
     });
 
+    let settingsScrollTimer = null;
+    function syncSettingsSheetControls() {
+      el.setMaleBtn.className = 'g-pill-btn' + (state.myGender === 'male' ? ' active-male' : '');
+      el.setFemaleBtn.className = 'g-pill-btn' + (state.myGender === 'female' ? ' active-female' : '');
+      if (el.setAnonBtn) el.setAnonBtn.className = 'g-pill-btn' + (state.myGender === 'anon' ? ' active-anon' : '');
+      if (el.sameDistSwitch) el.sameDistSwitch.classList.toggle('on', !!state.sameDistOnly);
+      if (el.locationPickerPanel) el.locationPickerPanel.classList.toggle('open', !!state.sameDistOnly);
+      if (el.divisionSelect && el.divisionSelect.value !== (state.myDiv || '')) {
+        el.divisionSelect.value = state.myDiv || '';
+      }
+      populateDistrictSelect(state.myDiv, state.myDist);
+    }
+
     function openSettings(focusLocation) {
-      syncSettingsGenderUI();
-      syncLocationUI();
-      el.settingsScrim.classList.add('open');
+      clearTimeout(settingsScrollTimer);
+      syncSettingsSheetControls();
+      document.body.classList.add('modal-open');
+      requestAnimationFrame(() => {
+        el.settingsScrim.classList.add('open');
+      });
       if (focusLocation && el.locationSettingItem) {
-        setTimeout(() => {
-          try { el.locationSettingItem.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (e) {}
-        }, 120);
+        settingsScrollTimer = setTimeout(() => {
+          try { el.locationSettingItem.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); } catch (e) {}
+        }, 300);
       }
     }
-    function closeSettings() { el.settingsScrim.classList.remove('open'); }
+    function closeSettings() {
+      clearTimeout(settingsScrollTimer);
+      el.settingsScrim.classList.remove('open');
+      document.body.classList.remove('modal-open');
+    }
     el.settingsBtn.addEventListener('click', () => openSettings(false));
     el.onlinePillBtn.addEventListener('click', () => openSettings(false));
     el.closeSettingsBtn.addEventListener('click', closeSettings);
@@ -5204,7 +5254,7 @@
       state.darkMode = !!isDark;
       el.themeSwitch.classList.toggle('on', state.darkMode);
       document.documentElement.setAttribute('data-theme', state.darkMode ? 'dark' : 'light');
-      if (el.metaThemeColor) el.metaThemeColor.setAttribute('content', state.darkMode ? '#101218' : '#FAF9F6');
+      if (el.metaThemeColor) el.metaThemeColor.setAttribute('content', state.darkMode ? '#101218' : '#FFFFFF');
       try { localStorage.setItem('adda_theme', state.darkMode ? 'dark' : 'light'); } catch (e) {}
     }
 

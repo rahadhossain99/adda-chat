@@ -1,15 +1,15 @@
 # adda-chat
 
-> **Zip2Git** অ্যান্ড্রয়েড অ্যাপের মাধ্যমে `adda-chat-connect-fix.zip` থেকে স্বয়ংক্রিয়ভাবে আপলোড করা হয়েছে।
+> **Zip2Git** অ্যান্ড্রয়েড অ্যাপের মাধ্যমে `ochena-adda-bd.zip` থেকে স্বয়ংক্রিয়ভাবে আপলোড করা হয়েছে।
 
 ## প্রজেক্ট সারসংক্ষেপ
-- **মোট ফাইল:** 19টি (446.7 KB)
+- **মোট ফাইল:** 19টি (448.8 KB)
 - **ব্রাঞ্চ:** `main`
 - **jsDelivr CDN লিংক:** `https://cdn.jsdelivr.net/gh/rahadhossain99/adda-chat@main/`
 
 ## ফাইল তালিকা
 - `.assetsignore` (68 B)
-- `README.md` (968 B)
+- `README.md` (1.0 KB)
 - `_headers` (1.8 KB)
 - `_redirects` (88 B)
 - `apple-touch-icon.png` (10.0 KB)
@@ -21,7 +21,7 @@
 - `google3e2a08e87a972800.html` (54 B)
 - `icon-192x192.png` (10.6 KB)
 - `icon-512x512.png` (34.0 KB)
-- `index.html` (266.1 KB)
+- `index.html` (268.0 KB)
 - `manifest.webmanifest` (1.1 KB)
 - `og-cover.png` (107.6 KB)
 - `robots.txt` (108 B)
