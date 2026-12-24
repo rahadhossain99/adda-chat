@@ -114,7 +114,7 @@
 
       --font-serif: 'Noto Serif Bengali', 'Noto Sans Bengali', Georgia, serif;
       --font-sans: 'Noto Sans Bengali', 'Inter', system-ui, -apple-system, sans-serif;
-      --dot-color: rgba(15, 138, 108, 0.055);
+      --dot-color: rgba(15, 138, 108, 0.13);
       --bar-bg: rgba(255, 255, 255, 0.88);
       --ambient-primary: rgba(15, 138, 108, 0.095);
       --ambient-secondary: rgba(232, 106, 44, 0.095);
@@ -166,7 +166,7 @@
       --shadow-sm: 0 4px 16px rgba(0, 0, 0, 0.42);
       --shadow-md: 0 16px 40px rgba(0, 0, 0, 0.56);
       --ring-focus: 0 0 0 3px rgba(92, 226, 190, 0.30);
-      --dot-color: rgba(241, 246, 245, 0.055);
+      --dot-color: rgba(241, 246, 245, 0.10);
       --bar-bg: rgba(12, 17, 22, 0.86);
       --ambient-primary: rgba(92, 226, 190, 0.11);
       --ambient-secondary: rgba(255, 166, 115, 0.095);
@@ -189,7 +189,7 @@
       overscroll-behavior: none;
       touch-action: manipulation;
       background-color: var(--surface);
-      background-image: radial-gradient(var(--dot-color) 1.15px, transparent 1.15px);
+      background-image: radial-gradient(var(--dot-color) 1.3px, transparent 1.3px);
       background-size: 22px 22px;
       color: var(--on-surface);
       font-family: var(--font-sans);
@@ -224,7 +224,7 @@
       height: 100%;
       max-width: 780px;
       background-color: var(--surface);
-      background-image: radial-gradient(var(--dot-color) 1.15px, transparent 1.15px);
+      background-image: radial-gradient(var(--dot-color) 1.3px, transparent 1.3px);
       background-size: 22px 22px;
       overflow: hidden;
     }
@@ -1212,7 +1212,7 @@
       gap: 5px;
     }
     .partner-status.typing { color: var(--tertiary); font-weight: 600; }
-    .partner-status.offline { color: var(--error); font-weight: 600; }
+    .partner-status.offline { color: var(--on-surface-variant); font-weight: 500; }
 
     .partner-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
 
@@ -1479,7 +1479,8 @@
     .msg-row.them .msg-bubble {
       background-color: var(--surface-container-lowest);
       color: var(--on-surface);
-      border: 1px solid color-mix(in srgb, var(--outline-variant) 75%, transparent);
+      border: 1px solid var(--outline-variant);
+      box-shadow: 0 2px 8px rgba(60, 50, 30, 0.08), 0 1px 2px rgba(60, 50, 30, 0.05);
       border-radius: 20px 20px 20px 6px;
     }
     .msg-row.them.grouped .msg-bubble { border-top-left-radius: 6px; }
@@ -1728,8 +1729,8 @@
       display: none;
       flex-direction: column;
       align-items: center;
-      gap: 12px;
-      padding: 18px 16px;
+      gap: 10px;
+      padding: 20px 18px 14px;
       margin: 6px 14px calc(18px + env(safe-area-inset-bottom, 0px));
       border-radius: var(--radius-2xl);
       background-color: var(--surface-container-lowest);
@@ -1740,8 +1741,19 @@
       animation: msgIn 320ms var(--spring-expressive) both;
     }
     .disconnected-panel.visible { display: flex; }
+    .disconnected-icon {
+      width: 46px;
+      height: 46px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      background-color: var(--surface-container);
+      color: var(--on-surface-variant);
+    }
     .disconnected-title { font-family: var(--font-serif); font-size: 17px; font-weight: 700; color: var(--on-surface); line-height: 1.4; }
-    .disconnected-actions { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
+    .disconnected-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; width: 100%; }
+    .disconnected-actions .btn-primary { background-color: var(--primary); color: var(--on-primary); padding: 10px 8px; font-size: 13.5px; white-space: nowrap; }
+    .disconnected-actions .btn-home-tonal { padding: 0 8px; font-size: 13.5px; white-space: nowrap; }
 
     .btn-home-tonal {
       position: relative;
@@ -1769,15 +1781,17 @@
     .btn-dl-png {
       position: relative;
       overflow: hidden;
-      height: 44px;
-      padding: 0 18px;
+      grid-column: 1 / -1;
+      justify-self: center;
+      height: auto;
+      padding: 4px 10px;
       border: none;
       border-radius: var(--radius-full);
-      background-color: var(--tertiary-container);
-      color: var(--on-tertiary-container);
+      background-color: transparent;
+      color: var(--primary);
       font-family: var(--font-sans);
-      font-size: 13.5px;
-      font-weight: 700;
+      font-size: 13px;
+      font-weight: 600;
       line-height: 1.4;
       display: none;
       align-items: center;
@@ -2671,6 +2685,9 @@
         </div>
 
         <div class="disconnected-panel" id="disconnectedPanel">
+          <div class="disconnected-icon" aria-hidden="true">
+            <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="17" y1="8" x2="23" y2="14"/><line x1="23" y1="8" x2="17" y2="14"/></svg>
+          </div>
           <div class="disconnected-title" id="disconnectedTitle">আপনার সঙ্গী চ্যাট ছেড়ে চলে গেছেন</div>
           <div class="disconnected-actions">
             <button class="btn-primary" id="findNewBtn" type="button">
@@ -5381,7 +5398,7 @@
       if (state.firebaseUrl && isSafeId(oldRoom)) fbRequest('/r/' + oldRoom, 'DELETE');
 
       const finalReason = reason || 'অচেনা বন্ধু চ্যাট ছেড়ে চলে গেছেন';
-      appendSystemPill(finalReason, pillVariant || 'status-danger');
+      // Only the big disconnected card shows this — no duplicate small pill.
 
       playTone('leave');
       el.partnerAvatar.classList.remove('status-online');
