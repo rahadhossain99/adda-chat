@@ -1,11 +1,11 @@
 {
-  "name": "অচেনা আড্ডা — বাংলা অ্যানোনিমাস র‍্যান্ডম চ্যাট",
+  "name": "অচেনা আড্ডা — Two Strangers BD | বাংলা অ্যানোনিমাস র‍্যান্ডম চ্যাট",
   "short_name": "অচেনা আড্ডা",
-  "description": "লগইন ছাড়াই বাংলাদেশে অচেনা মানুষের সাথে সরাসরি ফ্রি বাংলা অ্যানোনিমাস চ্যাট।",
+  "description": "লগইন ছাড়াই বাংলাদেশের ৬৪ জেলার অচেনা মানুষের সাথে সরাসরি ফ্রি বাংলা অ্যানোনিমাস চ্যাট (Two Strangers BD / Ochena Adda)।",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#FCFBF8",
-  "theme_color": "#3B55C4",
+  "background_color": "#F6F8FC",
+  "theme_color": "#2B4ACB",
   "lang": "bn-BD",
   "icons": [
     {
