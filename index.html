@@ -2841,6 +2841,11 @@
       lastPartnerId: null,
       lastPartnerLeftAt: 0,
       partnerLastSeenAt: 0,
+      partnerLastCloudTs: 0,
+      partnerCheckingShown: false,
+      wasLocalOffline: false,
+      lastRelayHbSentAt: 0,
+      pendingOutbox: [],
       hasShownFirstMatch: false,
       chatActive: false,
       confirmMode: 'end',
@@ -3746,9 +3751,14 @@
       state.partnerLastSeenAt = Date.now();
       if (state.partnerCheckingShown) {
         state.partnerCheckingShown = false;
-        appendSystemPill('সঙ্গীর নেটওয়ার্ক সংযোগ স্বাভাবিক হয়েছে', 'match-success');
+        appendSystemPill('সংযোগ স্বাভাবিক হয়েছে', 'match-success');
       }
-      if (state.chatActive && el.partnerStatus && el.partnerStatus.textContent === 'সংযোগ যাচাই হচ্ছে...') {
+      if (state.chatActive && el.partnerStatus && (
+        el.partnerStatus.textContent === 'সংযোগ যাচাই হচ্ছে...' ||
+        el.partnerStatus.textContent === 'সংযোগ পুনরুদ্ধার হচ্ছে...' ||
+        el.partnerStatus.textContent === 'নেটওয়ার্ক বিচ্ছিন্ন...' ||
+        el.partnerStatus.textContent === 'আপনি অফলাইনে...'
+      )) {
         el.partnerStatus.textContent = 'অনলাইনে আছে';
       }
     }
@@ -3889,13 +3899,27 @@
           }
         } catch (e) {}
       };
-      dc.onclose = () => {
-        state.p2pConnected = false;
-        if (state.chatActive && state.roomId === roomId) {
-          activateCloudRelayFallback(roomId);
-          scheduleCloudPoll();
-        }
+      dc.onerror = () => {
+        degradeToCloudRelay(roomId);
       };
+      dc.onclose = () => {
+        degradeToCloudRelay(roomId);
+      };
+    }
+
+    function degradeToCloudRelay(roomId) {
+      const activeRoom = roomId || state.roomId;
+      clearTimeout(state.p2pFallbackTimer);
+      clearInterval(state.rtcAnswerPollTimer);
+      try { if (state.dc) { state.dc.onopen = null; state.dc.onmessage = null; state.dc.onerror = null; state.dc.onclose = null; state.dc.close(); } } catch (e) {}
+      try { if (state.pc) { state.pc.oniceconnectionstatechange = null; state.pc.onconnectionstatechange = null; state.pc.ondatachannel = null; state.pc.close(); } } catch (e) {}
+      state.dc = null;
+      state.pc = null;
+      state.p2pConnected = false;
+      if (state.chatActive && activeRoom && state.roomId === activeRoom) {
+        activateCloudRelayFallback(activeRoom);
+        scheduleCloudPoll();
+      }
     }
 
     async function startWebRTCHandshake(roomId, isInitiator) {
@@ -3907,6 +3931,16 @@
       try {
         const pc = new RTCPeerConnection(RTC_CONFIG);
         state.pc = pc;
+        const onPcDegraded = () => {
+          const iceSt = pc.iceConnectionState;
+          const connSt = pc.connectionState;
+          if (iceSt === 'disconnected' || iceSt === 'failed' || iceSt === 'closed' ||
+              connSt === 'disconnected' || connSt === 'failed' || connSt === 'closed') {
+            degradeToCloudRelay(roomId);
+          }
+        };
+        pc.oniceconnectionstatechange = onPcDegraded;
+        pc.onconnectionstatechange = onPcDegraded;
         clearInterval(state.cloudRelayPollTimer);
         state.cloudRelayPollTimer = setInterval(() => {
           if (!state.chatActive || state.roomId !== roomId || state.p2pConnected) {
@@ -3969,30 +4003,49 @@
       }
     }
 
+    let inboxPollInFlight = false;
     async function pollCloudInboxOnce(roomId) {
+      if (inboxPollInFlight || !navigator.onLine) return;
       if (!state.chatActive || !state.firebaseUrl || !isSafeId(roomId) || state.roomId !== roomId || state.tabSuperseded) return;
-      const inbox = await fbRequest('/r/' + roomId + '/in/' + PEER_ID, 'GET');
-      if (!inbox || typeof inbox !== 'object') return;
-      const items = Object.entries(inbox).sort((a, b) => ((a[1] && a[1].ts) || 0) - ((b[1] && b[1].ts) || 0));
-      for (const [key, item] of items) {
-        if (isSafeId(key)) {
-          fbRequest('/r/' + roomId + '/in/' + PEER_ID + '/' + key, 'DELETE');
+      inboxPollInFlight = true;
+      try {
+        const inbox = await fbRequest('/r/' + roomId + '/in/' + PEER_ID, 'GET');
+        if (!inbox || typeof inbox !== 'object') return;
+        const items = Object.entries(inbox).sort((a, b) => ((a[1] && a[1].ts) || 0) - ((b[1] && b[1].ts) || 0));
+        for (const [key, item] of items) {
+          if (isSafeId(key)) {
+            fbRequest('/r/' + roomId + '/in/' + PEER_ID + '/' + key, 'DELETE');
+          }
+          if (!item || typeof item !== 'object') continue;
+          if (item.k === 'e') {
+            handlePartnerLeftRematch('অচেনা বন্ধু চ্যাট ছেড়ে চলে গেছেন', 'status-danger');
+            return;
+          }
+          markPartnerConnectionHealthy();
+          if (item.k === 'hb') continue;
+          if (item.k === 'm') {
+            handleIncomingTextMessage(item.x, item.i, item.q);
+          } else if (item.k === 's') {
+            if (isSafeId(item.i)) markMessagesSeenUpTo(item.i);
+          } else if (item.k === 't') {
+            if (item.v) showPartnerTyping();
+            else hidePartnerTyping();
+          } else if (item.k === 'r') {
+            if (SecurityShield.checkIncomingReaction()) applyReaction(item.i, item.e, false);
+          }
         }
-        if (!item || typeof item !== 'object') continue;
-        markPartnerConnectionHealthy();
-        if (item.k === 'm') {
-          handleIncomingTextMessage(item.x, item.i, item.q);
-        } else if (item.k === 's') {
-          if (isSafeId(item.i)) markMessagesSeenUpTo(item.i);
-        } else if (item.k === 't') {
-          if (item.v) showPartnerTyping();
-          else hidePartnerTyping();
-        } else if (item.k === 'r') {
-          if (SecurityShield.checkIncomingReaction()) applyReaction(item.i, item.e, false);
-        } else if (item.k === 'e') {
-          handlePartnerLeftRematch('অচেনা বন্ধু চ্যাট ছেড়ে চলে গেছেন', 'status-danger');
-        }
+      } finally {
+        inboxPollInFlight = false;
       }
+    }
+
+    function sendCloudRelayHeartbeat(force) {
+      if (!state.chatActive || !state.partner || !state.firebaseUrl || !navigator.onLine) return;
+      if (!isSafeId(state.roomId) || !isSafeId(state.partner.id)) return;
+      const now = Date.now();
+      if (!force && now - (state.lastRelayHbSentAt || 0) < 7500) return;
+      state.lastRelayHbSentAt = now;
+      fbRequest('/r/' + state.roomId + '/in/' + state.partner.id + '/hb', 'PUT', { k: 'hb', ts: now });
     }
 
     function activateCloudRelayFallback(roomId) {
@@ -4001,13 +4054,14 @@
       if (state.partner) state.partner.transport = 'cloud-relay';
       clearInterval(state.cloudRelayPollTimer);
       pollCloudInboxOnce(roomId);
+      sendCloudRelayHeartbeat(true);
       state.cloudRelayPollTimer = setInterval(() => {
         if (!state.chatActive || state.roomId !== roomId || state.p2pConnected) {
           clearInterval(state.cloudRelayPollTimer);
           return;
         }
         pollCloudInboxOnce(roomId);
-      }, 1050);
+      }, 900);
     }
 
     let pendingMatch = null;
@@ -4143,7 +4197,19 @@
       state.realPeers = freshPeers;
 
       if (state.chatActive && state.partner && freshPeers[state.partner.id]) {
-        markPartnerConnectionHealthy();
+        const pInfo = freshPeers[state.partner.id];
+        const pTs = Number(pInfo.t) || 0;
+        if (pTs > 0) {
+          if (state.partnerLastCloudTs === 0) {
+            // Establish baseline timestamp without falsely claiming recovery from a stale record
+            state.partnerLastCloudTs = pTs;
+          } else if (pTs > state.partnerLastCloudTs) {
+            state.partnerLastCloudTs = pTs;
+            if (pInfo.s === 2) {
+              markPartnerConnectionHealthy();
+            }
+          }
+        }
       }
       updateOnlineCounters(true);
       updateWaitingHint(freshPeers);
@@ -4334,7 +4400,11 @@
       };
       state.chatActive = true;
       state.partnerLastSeenAt = Date.now();
+      state.partnerLastCloudTs = 0;
       state.partnerCheckingShown = false;
+      state.wasLocalOffline = false;
+      state.lastRelayHbSentAt = 0;
+      state.pendingOutbox = [];
       state.lastSystemPillText = '';
       state.messages = [];
       state.seenMsgIds = Object.create(null);
@@ -4746,24 +4816,80 @@
       scrollMessagesToBottom();
     }
 
+    function enqueueOutboxPacket(roomId, partnerId, key, packet) {
+      if (!state.pendingOutbox) state.pendingOutbox = [];
+      if (packet.k !== 'm' && packet.k !== 'r' && packet.k !== 's') return;
+      if (state.pendingOutbox.some((item) => item.roomId === roomId && item.key === key)) return;
+      state.pendingOutbox.push({ roomId: roomId, partnerId: partnerId, key: key, packet: packet, tries: 0 });
+      if (state.pendingOutbox.length > 40) state.pendingOutbox.shift();
+    }
+
+    let outboxFlushInFlight = false;
+    async function flushPendingOutbox() {
+      if (outboxFlushInFlight || !navigator.onLine || !state.chatActive || !state.firebaseUrl) return;
+      if (!state.pendingOutbox || state.pendingOutbox.length === 0) return;
+      outboxFlushInFlight = true;
+      try {
+        const queue = state.pendingOutbox.slice();
+        state.pendingOutbox = [];
+        for (const item of queue) {
+          if (!state.chatActive || state.roomId !== item.roomId) continue;
+          const res = await fbRequest('/r/' + item.roomId + '/in/' + item.partnerId + '/' + item.key, 'PUT', Object.assign({ ts: Date.now() }, item.packet));
+          if (!res && item.tries < 8) {
+            item.tries++;
+            state.pendingOutbox.push(item);
+          }
+        }
+      } finally {
+        outboxFlushInFlight = false;
+      }
+    }
+
+    function sendPacketViaRelay(roomId, partnerId, packet) {
+      if (!state.firebaseUrl || !isSafeId(roomId) || !isSafeId(partnerId)) return;
+      const key = packet.k === 't' ? 'typing' : (isSafeId(packet.i) ? packet.i : ('ev' + Date.now().toString(36) + secureRandomHex(2)));
+      if (!navigator.onLine) {
+        enqueueOutboxPacket(roomId, partnerId, key, packet);
+        return;
+      }
+      fbRequest('/r/' + roomId + '/in/' + partnerId + '/' + key, 'PUT', Object.assign({ ts: Date.now() }, packet)).then((res) => {
+        if (!res && state.chatActive && state.roomId === roomId) {
+          enqueueOutboxPacket(roomId, partnerId, key, packet);
+        }
+      });
+    }
+
     function dispatchPeerPacket(packet) {
       if (!state.partner || state.tabSuperseded) return;
+      const targetRoom = state.roomId;
+      const targetPartnerId = state.partner.id;
+      if (!navigator.onLine) {
+        sendPacketViaRelay(targetRoom, targetPartnerId, packet);
+        return;
+      }
       if (state.p2pConnected && state.dc && state.dc.readyState === 'open') {
-        try { state.dc.send(JSON.stringify(packet)); } catch (e) {}
-        if (packet.k === 'm' && state.firebaseUrl && isSafeId(state.roomId) && isSafeId(state.partner.id)) {
-          const targetRoom = state.roomId;
-          const targetPartnerId = state.partner.id;
+        let p2pOk = false;
+        try {
+          state.dc.send(JSON.stringify(packet));
+          p2pOk = true;
+        } catch (e) {
+          degradeToCloudRelay(targetRoom);
+        }
+        if (!p2pOk) {
+          sendPacketViaRelay(targetRoom, targetPartnerId, packet);
+          return;
+        }
+        if (packet.k === 'm' && state.firebaseUrl && isSafeId(targetRoom) && isSafeId(targetPartnerId)) {
           const msgId = packet.i;
           setTimeout(() => {
             const mObj = state.messages.find((m) => m.id === msgId);
             if (state.chatActive && state.roomId === targetRoom && mObj && !mObj.seen) {
-              fbRequest('/r/' + targetRoom + '/in/' + targetPartnerId + '/' + msgId, 'PUT', Object.assign({ ts: Date.now() }, packet));
+              sendPacketViaRelay(targetRoom, targetPartnerId, packet);
             }
           }, 1800);
         }
-      } else if (state.firebaseUrl && isSafeId(state.roomId) && isSafeId(state.partner.id)) {
-        const key = packet.k === 't' ? 'typing' : (isSafeId(packet.i) ? packet.i : ('ev' + Date.now().toString(36) + secureRandomHex(2)));
-        fbRequest('/r/' + state.roomId + '/in/' + state.partner.id + '/' + key, 'PUT', Object.assign({ ts: Date.now() }, packet));
+      } else {
+        sendPacketViaRelay(targetRoom, targetPartnerId, packet);
       }
     }
 
@@ -4970,6 +5096,7 @@
       state.lastPartnerId = state.partner ? state.partner.id : null;
       state.lastPartnerLeftAt = Date.now();
       state.partnerCheckingShown = false;
+      state.pendingOutbox = [];
       clearSearchTimers();
       closeWebRTC();
       hidePartnerTyping();
@@ -5004,6 +5131,7 @@
       }
       const oldRoom = state.roomId;
       state.partnerCheckingShown = false;
+      state.pendingOutbox = [];
       clearSearchTimers();
       closeWebRTC();
       hidePartnerTyping();
@@ -5568,9 +5696,13 @@
       state.isPresencePaused = false;
       flushPendingSeenReceipts();
       if (state.firebaseUrl && navigator.onLine) {
-        pushCloudPresence();
+        pushCloudPresence(true);
         pollCloudPresenceAndMatch();
-        if (state.chatActive && state.roomId) pollCloudInboxOnce(state.roomId);
+        if (state.chatActive && state.roomId) {
+          if (!state.p2pConnected) activateCloudRelayFallback(state.roomId);
+          else pollCloudInboxOnce(state.roomId);
+          flushPendingOutbox();
+        }
       }
     }
     document.addEventListener('visibilitychange', onAppResumeForeground);
@@ -5580,7 +5712,20 @@
       if (state.tabSuperseded || !state.chatActive || !state.partner) return;
       if (!navigator.onLine) return;
       if (state.p2pConnected && state.dc && state.dc.readyState === 'open') {
-        try { state.dc.send(JSON.stringify({ k: 'hb' })); } catch (e) {}
+        try {
+          state.dc.send(JSON.stringify({ k: 'hb' }));
+        } catch (e) {
+          degradeToCloudRelay(state.roomId);
+        }
+      } else {
+        // Ensure Cloud Relay polling & heartbeat stay active when P2P is unavailable
+        if (!state.cloudRelayPollTimer && state.roomId) {
+          activateCloudRelayFallback(state.roomId);
+        }
+        sendCloudRelayHeartbeat(false);
+      }
+      if (state.pendingOutbox && state.pendingOutbox.length > 0) {
+        flushPendingOutbox();
       }
       const silentMs = Date.now() - (state.partnerLastSeenAt || Date.now());
       if (silentMs >= 32000) {
@@ -5593,32 +5738,43 @@
           state.partnerCheckingShown = true;
           appendSystemPill('সঙ্গীর নেটওয়ার্ক কানেক্টিং / সংযোগ যাচাই চলছে...', 'status-connecting');
         }
-        if (state.p2pConnected) {
-          state.p2pConnected = false;
-          scheduleCloudPoll();
+        if (state.p2pConnected || !state.cloudRelayPollTimer) {
+          degradeToCloudRelay(state.roomId);
         }
+        sendCloudRelayHeartbeat(true);
         pollCloudPresenceAndMatch();
       }
     }, 4000);
 
     window.addEventListener('offline', () => {
+      state.wasLocalOffline = true;
       showToast('ইন্টারনেট সংযোগ বিচ্ছিন্ন হয়েছে! পুনরায় সংযোগের অপেক্ষায়...');
       if (state.chatActive) {
-        if (el.partnerStatus) el.partnerStatus.textContent = 'নেটওয়ার্ক বিচ্ছিন্ন...';
-        appendSystemPill('আপনার ইন্টারনেট সংযোগ বিচ্ছিন্ন — পুনরায় সংযোগের চেষ্টা চলছে...', 'status-warning');
+        // Tear down zombie P2P channel cleanly while keeping chat session alive for Cloud Relay recovery
+        closeWebRTC();
+        if (el.partnerStatus) el.partnerStatus.textContent = 'আপনি অফলাইনে...';
+        appendSystemPill('আপনার ইন্টারনেট সংযোগ বিচ্ছিন্ন — পুনরায় সংযোগের অপেক্ষায়...', 'status-warning');
       }
     });
     window.addEventListener('online', () => {
       if (state.tabSuperseded) return;
+      const cameBackFromOffline = state.wasLocalOffline;
+      state.wasLocalOffline = false;
       showToast('ইন্টারনেট সংযোগ ফিরে এসেছে!');
-      state.partnerLastSeenAt = Date.now();
-      state.partnerCheckingShown = false;
-      if (state.chatActive) {
-        if (el.partnerStatus) el.partnerStatus.textContent = 'অনলাইনে আছে';
-        appendSystemPill('ইন্টারনেট সংযোগ ফিরে এসেছে — চ্যাট পুনরায় যুক্ত হয়েছে', 'match-success');
+      if (state.chatActive && state.roomId) {
+        state.partnerLastSeenAt = Date.now();
+        state.partnerCheckingShown = true;
+        if (el.partnerStatus) el.partnerStatus.textContent = 'সংযোগ পুনরুদ্ধার হচ্ছে...';
+        if (cameBackFromOffline) {
+          appendSystemPill('ইন্টারনেট ফিরে এসেছে — চ্যাট পুনরায় সংযুক্ত হচ্ছে...', 'status-connecting');
+        }
+        // Immediately switch to reliable Cloud Relay so messages flow both ways right away
+        degradeToCloudRelay(state.roomId);
+        sendCloudRelayHeartbeat(true);
+        flushPendingOutbox();
       }
       if (state.firebaseUrl) {
-        pushCloudPresence();
+        pushCloudPresence(true);
         pollCloudPresenceAndMatch();
         if (state.chatActive && state.roomId) pollCloudInboxOnce(state.roomId);
       }
