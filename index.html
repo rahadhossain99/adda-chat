@@ -3751,6 +3751,7 @@
         if (!res.ok) throw new Error('HTTP ' + res.status);
         return await res.json();
       } catch (e) {
+        console.warn('[fbRequest]', m, path, e && e.message ? e.message : e);
         return null;
       }
     }
@@ -3970,9 +3971,44 @@
     }
 
     let pendingMatch = null;
+    let matchGeneration = 0;
+    let pollInFlight = false;
     const deadPeerCooldown = Object.create(null);
 
+    // Deterministic room: both peers derive the same id from the sorted peer
+    // ids and the later of the two search-start epochs (both sides can see
+    // both epochs via presence `w`), so crossing/overwritten invites still
+    // land in one room. Length stays within SAFE_ID_RE (<= 48 chars).
+    function deterministicRoomId(peerA, peerB, epochA, epochB) {
+      const pair = [peerA, peerB].sort();
+      const epoch = Math.max(Number(epochA) || 0, Number(epochB) || 0);
+      return 'c_' + pair[0] + '_' + pair[1] + '_' + epoch.toString(36);
+    }
+
+    function updateWaitingHint(freshPeers) {
+      if (!el.waitingHint || state.view !== 'connecting') return;
+      let waitingOthers = 0;
+      Object.values(freshPeers || {}).forEach((p) => {
+        if (p.id !== PEER_ID && p.s === 1) waitingOthers++;
+      });
+      el.waitingHint.textContent = waitingOthers > 0
+        ? ('এই মুহূর্তে ' + toBn(waitingOthers) + ' জন অপেক্ষায় আছেন—সংযোগ তৈরি হচ্ছে...')
+        : 'এই মুহূর্তে অন্য কেউ অপেক্ষায় নেই—নতুন কেউ অনলাইনে এলেই অটোমেটিক কানেক্ট হয়ে যাবে।';
+    }
+
     async function pollCloudPresenceAndMatch() {
+      // Reentrancy guard: the 500ms interval must never overlap async polls,
+      // or a slow poll can overwrite a newer invite / lose its ACK.
+      if (pollInFlight) return;
+      pollInFlight = true;
+      try {
+        await pollCloudPresenceAndMatchInner();
+      } finally {
+        pollInFlight = false;
+      }
+    }
+
+    async function pollCloudPresenceAndMatchInner() {
       if (!state.firebaseUrl || state.tabSuperseded || state.isPresencePaused || !navigator.onLine) return;
       await pushCloudPresence(false);
       if (state.view === 'chat' && state.chatActive && state.p2pConnected) return;
@@ -3983,18 +4019,32 @@
       if (isSearchingNow && pendingMatch) {
         const pm = pendingMatch;
         const ack = await fbRequest('/r/' + pm.roomId + '/in/' + PEER_ID + '/ack', 'GET');
-        if (state.view !== 'connecting' || !pendingMatch || pendingMatch.roomId !== pm.roomId) return;
+        if (state.view !== 'connecting' || !pendingMatch || pendingMatch.roomId !== pm.roomId || pendingMatch.generation !== pm.generation) return;
         if (ack && typeof ack === 'object' && ack.k === 'ack' && ack.f === pm.targetId) {
           pendingMatch = null;
           fbRequest('/r/' + pm.roomId + '/in/' + PEER_ID + '/ack', 'DELETE');
-          enterChatRoom({ id: pm.targetId, transport: 'p2p', isInitiator: true, locMatch: pm.locMatch }, pm.roomId);
+          // WebRTC initiator is always the smaller peer id, whichever side
+          // sent/accepted the invite, so crossing invites cannot deadlock.
+          enterChatRoom({ id: pm.targetId, transport: 'p2p', isInitiator: PEER_ID < pm.targetId, locMatch: pm.locMatch }, pm.roomId);
           return;
         }
-        // If target didn't ACK within 2.8s, target is stale/busy -> skip it and try next live peer
-        if (Date.now() - pm.startedAt >= 2800) {
+        // If target didn't ACK within 5.5s, give up on this invite and retry.
+        if (Date.now() - pm.startedAt >= 5500) {
           pendingMatch = null;
-          deadPeerCooldown[pm.targetId] = Date.now() + 12000;
-          fbRequest('/i/' + pm.targetId, 'DELETE');
+          matchGeneration++;
+          // Cooldown only when the target's presence was already stale;
+          // a live peer that simply missed the invite is retried at once.
+          if (serverNow() - (pm.targetLastSeenAt || 0) > 12000) {
+            deadPeerCooldown[pm.targetId] = Date.now() + 4000;
+          }
+          // Delete only our own invite, never a newer invite from someone else.
+          (async () => {
+            const cur = await fbRequest('/i/' + pm.targetId, 'GET');
+            if (cur && typeof cur === 'object' && cur.f === PEER_ID && cur.r === pm.roomId
+                && !(pendingMatch && pendingMatch.targetId === pm.targetId && pendingMatch.roomId === pm.roomId)) {
+              fbRequest('/i/' + pm.targetId, 'DELETE');
+            }
+          })();
         } else {
           return;
         }
@@ -4011,13 +4061,14 @@
         const invAge = Math.abs(now - (Number(inv.t) || now));
         if (invAge < 22000) {
           pendingMatch = null;
+          matchGeneration++;
           await fbRequest('/i/' + PEER_ID, 'DELETE');
           await fbRequest('/r/' + inv.r + '/in/' + inv.f + '/ack', 'PUT', {
             k: 'ack',
             f: PEER_ID,
             t: { '.sv': 'timestamp' }
           });
-          enterChatRoom({ id: inv.f, transport: 'p2p', isInitiator: false, locMatch: getMutualLocationMatch(inv) }, inv.r);
+          enterChatRoom({ id: inv.f, transport: 'p2p', isInitiator: PEER_ID < inv.f, locMatch: getMutualLocationMatch(inv) }, inv.r);
           return;
         } else {
           fbRequest('/i/' + PEER_ID, 'DELETE');
@@ -4054,6 +4105,7 @@
         markPartnerConnectionHealthy();
       }
       updateOnlineCounters(true);
+      updateWaitingHint(freshPeers);
 
       if (state.view === 'connecting' && !pendingMatch) {
         const localNow = Date.now();
@@ -4064,9 +4116,23 @@
         });
         const target = pickBestCandidate(waiting, localNow);
         if (!target) return;
-        if (PEER_ID < target.id) {
-          const roomId = 'c_' + localNow.toString(36) + '_' + secureRandomHex(4);
+        // Smaller id invites immediately; the larger id may also invite if no
+        // invite arrived within 3s of searching. The deterministic room id
+        // makes crossing invites converge on the same room.
+        if (PEER_ID < target.id || localNow - state.searchStartedAt >= 3000) {
+          const roomId = deterministicRoomId(PEER_ID, target.id, state.searchStartedAt, target.w);
           const loc = getLocationPayload();
+          // Reserve pendingMatch synchronously, before the async PUT, so no
+          // overlapping poll can pick another target or overwrite this invite.
+          const generation = ++matchGeneration;
+          pendingMatch = {
+            targetId: target.id,
+            roomId: roomId,
+            startedAt: Date.now(),
+            generation: generation,
+            targetLastSeenAt: target.t || 0,
+            locMatch: getMutualLocationMatch(target)
+          };
           const sent = await fbRequest('/i/' + target.id, 'PUT', {
             f: PEER_ID,
             r: roomId,
@@ -4075,13 +4141,17 @@
             dl: loc.dl,
             t: { '.sv': 'timestamp' }
           });
-          if (sent && state.view === 'connecting') {
-            pendingMatch = {
-              targetId: target.id,
-              roomId: roomId,
-              startedAt: Date.now(),
-              locMatch: getMutualLocationMatch(target)
-            };
+          if (!sent && pendingMatch && pendingMatch.generation === generation) {
+            pendingMatch = null;
+          }
+          if (sent && (!pendingMatch || pendingMatch.generation !== generation)
+              && !(pendingMatch && pendingMatch.roomId === roomId)) {
+            // Search was cancelled/superseded while the PUT was in flight:
+            // withdraw our own invite so the target cannot accept a ghost.
+            const cur = await fbRequest('/i/' + target.id, 'GET');
+            if (cur && typeof cur === 'object' && cur.f === PEER_ID && cur.r === roomId) {
+              fbRequest('/i/' + target.id, 'DELETE');
+            }
           }
         }
       }
@@ -4140,6 +4210,7 @@
 
     function clearSearchTimers() {
       pendingMatch = null;
+      matchGeneration++;
       clearInterval(state.statusRotateTimer);
       clearTimeout(state.waitingHintTimer);
       clearTimeout(state.partnerTypingClearTimer);
