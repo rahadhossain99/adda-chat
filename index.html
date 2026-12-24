@@ -235,9 +235,7 @@
       gap: 10px;
       padding: 12px 16px;
       background-color: var(--bar-bg);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
-      border-bottom: 1px solid color-mix(in srgb, var(--outline-variant) 55%, transparent);
+      border-bottom: 1px solid var(--outline-variant);
       z-index: 20;
       flex-shrink: 0;
     }
@@ -444,12 +442,12 @@
 
     .hero-halo {
       position: absolute;
-      width: 128px;
-      height: 54px;
+      width: 184px;
+      height: 92px;
       border-radius: 999px;
-      background: linear-gradient(120deg, var(--primary-container), var(--secondary-container));
-      opacity: 0.72;
-      filter: blur(18px);
+      background: radial-gradient(ellipse at center, color-mix(in srgb, var(--primary-container) 82%, transparent) 0%, color-mix(in srgb, var(--secondary-container) 55%, transparent) 48%, transparent 74%);
+      opacity: 0.9;
+      pointer-events: none;
       animation: haloBreath 4.6s ease-in-out infinite;
     }
     @keyframes haloBreath {
@@ -1929,7 +1927,14 @@
       72% { transform: translateX(5px); }
     }
 
-    /* SETTINGS SHEET */
+    /* SETTINGS SHEET — GPU-Composited Zero-Lag M3 Expressive Sheet */
+    body.modal-open .hero-halo,
+    body.modal-open .hero-card,
+    body.modal-open .hero-spark,
+    body.modal-open .live-dot {
+      animation-play-state: paused !important;
+    }
+
     .scrim {
       position: fixed;
       inset: 0;
@@ -1937,6 +1942,7 @@
       backdrop-filter: blur(6px);
       -webkit-backdrop-filter: blur(6px);
       opacity: 0;
+      visibility: hidden;
       pointer-events: none;
       transition: opacity 240ms var(--spring-fast-effects);
       z-index: 40;
@@ -1944,7 +1950,12 @@
       align-items: flex-end;
       justify-content: center;
     }
-    .scrim.open { opacity: 1; pointer-events: auto; }
+    .scrim.open {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+      transition: opacity 200ms var(--spring-fast-effects), visibility 0ms linear 0ms;
+    }
 
     .sheet {
       width: 100%;
@@ -1952,29 +1963,33 @@
       background-color: var(--surface);
       border-radius: 30px 30px 0 0;
       padding: 14px 20px calc(26px + env(safe-area-inset-bottom, 0px));
-      transform: translateY(100%);
-      transition: transform 340ms var(--spring-default-spatial);
+      transform: translate3d(0, 100%, 0);
+      will-change: transform;
+      contain: layout style paint;
+      transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1);
       display: flex;
       flex-direction: column;
       gap: 14px;
       max-height: 84dvh;
       overflow-y: auto;
-      box-shadow: var(--shadow-md);
+      overscroll-behavior: contain;
+      -webkit-overflow-scrolling: touch;
+      box-shadow: 0 -8px 28px rgba(21, 24, 34, 0.08);
     }
-    .scrim.open .sheet { transform: translateY(0); }
+    .scrim.open .sheet { transform: translate3d(0, 0, 0); }
 
-    .sheet-handle { width: 38px; height: 4px; border-radius: 999px; background-color: var(--outline-variant); align-self: center; }
+    .sheet-handle { width: 38px; height: 4px; border-radius: 999px; background-color: var(--outline-variant); align-self: center; flex-shrink: 0; }
     .sheet-header { display: flex; align-items: center; justify-content: space-between; }
     .sheet-title { font-family: var(--font-serif); font-size: 20px; font-weight: 700; line-height: 1.35; }
 
-    .segmented-list { display: flex; flex-direction: column; gap: 3px; border-radius: var(--radius-2xl); overflow: hidden; }
+    .segmented-list { display: flex; flex-direction: column; gap: 2px; border-radius: var(--radius-2xl); overflow: hidden; }
     .seg-item {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 12px;
       padding: 14px 16px;
-      background-color: var(--surface-container-lowest);
+      background-color: var(--surface-container-low);
     }
     .seg-item:first-child { border-radius: var(--radius-xl) var(--radius-xl) var(--radius-xs) var(--radius-xs); }
     .seg-item:last-child { border-radius: var(--radius-xs) var(--radius-xs) var(--radius-xl) var(--radius-xl); }
@@ -2912,6 +2927,11 @@
       lastPartnerId: null,
       lastPartnerLeftAt: 0,
       partnerLastSeenAt: 0,
+      partnerLastCloudTs: 0,
+      partnerCheckingShown: false,
+      wasLocalOffline: false,
+      lastRelayHbSentAt: 0,
+      pendingOutbox: [],
       hasShownFirstMatch: false,
       chatActive: false,
       confirmMode: 'end',
@@ -2986,7 +3006,6 @@
       partnerStatus: document.getElementById('partnerStatus'),
       downloadChatBtn: document.getElementById('downloadChatBtn'),
       downloadChatDiscBtn: document.getElementById('downloadChatDiscBtn'),
-      reportPartnerBtn: document.getElementById('reportPartnerBtn'),
       nextStrangerBtn: document.getElementById('nextStrangerBtn'),
       endChatBtn: document.getElementById('endChatBtn'),
       messagesList: document.getElementById('messagesList'),
@@ -3028,11 +3047,6 @@
       districtSelect: document.getElementById('districtSelect'),
       soundSwitch: document.getElementById('soundSwitch'),
       themeSwitch: document.getElementById('themeSwitch'),
-      restrictionStatusBadge: document.getElementById('restrictionStatusBadge'),
-      restrictionStatusDesc: document.getElementById('restrictionStatusDesc'),
-      blockedBanner: document.getElementById('blockedBanner'),
-      blockRingProg: document.getElementById('blockRingProg'),
-      blockTimerDigits: document.getElementById('blockTimerDigits'),
       composerBox: document.querySelector('.composer-pill'),
       appShell: document.querySelector('.app-shell'),
       warnScreenFlash: document.getElementById('warnScreenFlash'),
@@ -3460,23 +3474,40 @@
       el.divisionSelect.value = state.myDiv || '';
     }
 
+    let lastPopulatedDivCode = '__INIT__';
     function populateDistrictSelect(divCode, selectedDist) {
       if (!el.districtSelect) return;
-      const dv = DIV_MAP[divCode];
+      const normDiv = divCode || '';
+      const dv = DIV_MAP[normDiv];
       if (!dv) {
-        el.districtSelect.innerHTML = '<option value="">আগে বিভাগ দিন</option>';
-        el.districtSelect.disabled = true;
+        if (lastPopulatedDivCode !== '') {
+          el.districtSelect.innerHTML = '<option value="">আগে বিভাগ দিন</option>';
+          el.districtSelect.disabled = true;
+          lastPopulatedDivCode = '';
+        }
         return;
       }
-      el.districtSelect.innerHTML = '<option value="">জেলা সিলেক্ট করুন</option>';
-      dv.districts.forEach(([dc, dn]) => {
-        const opt = document.createElement('option');
-        opt.value = dc;
-        opt.textContent = dn;
-        el.districtSelect.appendChild(opt);
-      });
-      el.districtSelect.disabled = false;
-      el.districtSelect.value = selectedDist && DIST_NAME_MAP[selectedDist] && selectedDist.startsWith(divCode) ? selectedDist : '';
+      if (lastPopulatedDivCode !== normDiv) {
+        const frag = document.createDocumentFragment();
+        const defOpt = document.createElement('option');
+        defOpt.value = '';
+        defOpt.textContent = 'জেলা সিলেক্ট করুন';
+        frag.appendChild(defOpt);
+        dv.districts.forEach(([dc, dn]) => {
+          const opt = document.createElement('option');
+          opt.value = dc;
+          opt.textContent = dn;
+          frag.appendChild(opt);
+        });
+        el.districtSelect.textContent = '';
+        el.districtSelect.appendChild(frag);
+        el.districtSelect.disabled = false;
+        lastPopulatedDivCode = normDiv;
+      }
+      const nextVal = selectedDist && DIST_NAME_MAP[selectedDist] && selectedDist.startsWith(normDiv) ? selectedDist : '';
+      if (el.districtSelect.value !== nextVal) {
+        el.districtSelect.value = nextVal;
+      }
     }
 
     function isLocFilterActive() {
@@ -3669,14 +3700,14 @@
       }
 
       const openPool = pool.filter((p) => !p.dl);
-      const mOpen = pickWeighted(openPool, waitMs >= 500, waitMs >= 1100);
+      const mOpen = pickWeighted(openPool, true, waitMs >= 400);
       if (mOpen) return mOpen;
 
       const readyLocked = pool.filter((p) => p.dl === 1 && (!p.w || now - p.w >= 1200));
-      const mLocked = pickWeighted(readyLocked, waitMs >= 600, waitMs >= 1100);
+      const mLocked = pickWeighted(readyLocked, true, waitMs >= 400);
       if (mLocked) return mLocked;
 
-      if (waitMs >= 1400) {
+      if (waitMs >= 600) {
         return pickWeighted(pool, true, true);
       }
       return null;
@@ -3741,7 +3772,7 @@
       if (state.firebaseUrl) {
         if (isSafeId(oldRoom)) fbRequest('/r/' + oldRoom, 'DELETE');
         fbRequest('/p/' + PEER_ID, 'DELETE');
-        fbRequest('/i/' + PEER_ID, 'DELETE');
+        fbRequest('/r/inv/' + PEER_ID, 'DELETE');
       }
       if (el.tabLockedOverlay) el.tabLockedOverlay.classList.add('visible');
     }
@@ -3808,7 +3839,12 @@
         state.partnerCheckingShown = false;
         clearTransientNetPill();
       }
-      if (state.chatActive && el.partnerStatus && el.partnerStatus.textContent === 'সংযোগ যাচাই হচ্ছে...') {
+      if (state.chatActive && el.partnerStatus && (
+        el.partnerStatus.textContent === 'সংযোগ যাচাই হচ্ছে...' ||
+        el.partnerStatus.textContent === 'সংযোগ পুনরুদ্ধার হচ্ছে...' ||
+        el.partnerStatus.textContent === 'নেটওয়ার্ক বিচ্ছিন্ন...' ||
+        el.partnerStatus.textContent === 'আপনি অফলাইনে...'
+      )) {
         el.partnerStatus.textContent = 'অনলাইনে আছে';
       }
     }
@@ -3820,11 +3856,12 @@
     }
 
     const fbWriteTimestamps = [];
+    let fbErrorToastAt = 0;
     async function fbRequest(path, method, body) {
       if (!state.firebaseUrl) return null;
       if (typeof path !== 'string' || !path.startsWith('/') || path.includes('..') || path.includes('?') || path.includes('#')) return null;
       const m = (method || 'GET').toUpperCase();
-      const isCriticalSignal = path.startsWith('/i/') || path.startsWith('/r/');
+      const isCriticalSignal = path.startsWith('/r/');
       if (m !== 'GET' && !isCriticalSignal) {
         const now = Date.now();
         while (fbWriteTimestamps.length && now - fbWriteTimestamps[0] > 15000) fbWriteTimestamps.shift();
@@ -3841,6 +3878,16 @@
         if (!res.ok) throw new Error('HTTP ' + res.status);
         return await res.json();
       } catch (e) {
+        console.warn('[fbRequest]', m, path, e && e.message ? e.message : e);
+        // Honest, throttled user feedback instead of silently spinning forever.
+        if (state.view === 'connecting' && Date.now() - fbErrorToastAt > 10000) {
+          fbErrorToastAt = Date.now();
+          showToast('সংযোগে সমস্যা হচ্ছে—নেটওয়ার্ক যাচাই করে আবার চেষ্টা চলছে');
+          if (el.waitingHint) {
+            el.waitingHint.textContent = 'সার্ভারে সংযোগে সমস্যা হচ্ছে, আবার চেষ্টা চলছে...';
+            el.waitingHint.classList.add('visible');
+          }
+        }
         return null;
       }
     }
@@ -3848,7 +3895,7 @@
     async function pushCloudPresence(force) {
       if (!state.firebaseUrl || state.tabSuperseded || state.isPresencePaused || !navigator.onLine) return;
       const nowLocal = Date.now();
-      if (force === false && nowLocal - lastPresencePushAt < 2800) return;
+      if (force === false && nowLocal - lastPresencePushAt < (state.view === 'connecting' ? 1000 : 2800)) return;
       lastPresencePushAt = nowLocal;
       const loc = getLocationPayload();
       const resp = await fbRequest('/p/' + PEER_ID, 'PUT', {
@@ -3938,13 +3985,27 @@
           }
         } catch (e) {}
       };
-      dc.onclose = () => {
-        state.p2pConnected = false;
-        if (state.chatActive && state.roomId === roomId) {
-          activateCloudRelayFallback(roomId);
-          scheduleCloudPoll();
-        }
+      dc.onerror = () => {
+        degradeToCloudRelay(roomId);
       };
+      dc.onclose = () => {
+        degradeToCloudRelay(roomId);
+      };
+    }
+
+    function degradeToCloudRelay(roomId) {
+      const activeRoom = roomId || state.roomId;
+      clearTimeout(state.p2pFallbackTimer);
+      clearInterval(state.rtcAnswerPollTimer);
+      try { if (state.dc) { state.dc.onopen = null; state.dc.onmessage = null; state.dc.onerror = null; state.dc.onclose = null; state.dc.close(); } } catch (e) {}
+      try { if (state.pc) { state.pc.oniceconnectionstatechange = null; state.pc.onconnectionstatechange = null; state.pc.ondatachannel = null; state.pc.close(); } } catch (e) {}
+      state.dc = null;
+      state.pc = null;
+      state.p2pConnected = false;
+      if (state.chatActive && activeRoom && state.roomId === activeRoom) {
+        activateCloudRelayFallback(activeRoom);
+        scheduleCloudPoll();
+      }
     }
 
     async function startWebRTCHandshake(roomId, isInitiator) {
@@ -3956,6 +4017,16 @@
       try {
         const pc = new RTCPeerConnection(RTC_CONFIG);
         state.pc = pc;
+        const onPcDegraded = () => {
+          const iceSt = pc.iceConnectionState;
+          const connSt = pc.connectionState;
+          if (iceSt === 'disconnected' || iceSt === 'failed' || iceSt === 'closed' ||
+              connSt === 'disconnected' || connSt === 'failed' || connSt === 'closed') {
+            degradeToCloudRelay(roomId);
+          }
+        };
+        pc.oniceconnectionstatechange = onPcDegraded;
+        pc.onconnectionstatechange = onPcDegraded;
         clearInterval(state.cloudRelayPollTimer);
         state.cloudRelayPollTimer = setInterval(() => {
           if (!state.chatActive || state.roomId !== roomId || state.p2pConnected) {
@@ -4018,30 +4089,49 @@
       }
     }
 
+    let inboxPollInFlight = false;
     async function pollCloudInboxOnce(roomId) {
+      if (inboxPollInFlight || !navigator.onLine) return;
       if (!state.chatActive || !state.firebaseUrl || !isSafeId(roomId) || state.roomId !== roomId || state.tabSuperseded) return;
-      const inbox = await fbRequest('/r/' + roomId + '/in/' + PEER_ID, 'GET');
-      if (!inbox || typeof inbox !== 'object') return;
-      const items = Object.entries(inbox).sort((a, b) => ((a[1] && a[1].ts) || 0) - ((b[1] && b[1].ts) || 0));
-      for (const [key, item] of items) {
-        if (isSafeId(key)) {
-          fbRequest('/r/' + roomId + '/in/' + PEER_ID + '/' + key, 'DELETE');
+      inboxPollInFlight = true;
+      try {
+        const inbox = await fbRequest('/r/' + roomId + '/in/' + PEER_ID, 'GET');
+        if (!inbox || typeof inbox !== 'object') return;
+        const items = Object.entries(inbox).sort((a, b) => ((a[1] && a[1].ts) || 0) - ((b[1] && b[1].ts) || 0));
+        for (const [key, item] of items) {
+          if (isSafeId(key)) {
+            fbRequest('/r/' + roomId + '/in/' + PEER_ID + '/' + key, 'DELETE');
+          }
+          if (!item || typeof item !== 'object') continue;
+          if (item.k === 'e') {
+            handlePartnerLeftRematch('অচেনা বন্ধু চ্যাট ছেড়ে চলে গেছেন', 'status-danger');
+            return;
+          }
+          markPartnerConnectionHealthy();
+          if (item.k === 'hb') continue;
+          if (item.k === 'm') {
+            handleIncomingTextMessage(item.x, item.i, item.q);
+          } else if (item.k === 's') {
+            if (isSafeId(item.i)) markMessagesSeenUpTo(item.i);
+          } else if (item.k === 't') {
+            if (item.v) showPartnerTyping();
+            else hidePartnerTyping();
+          } else if (item.k === 'r') {
+            if (SecurityShield.checkIncomingReaction()) applyReaction(item.i, item.e, false);
+          }
         }
-        if (!item || typeof item !== 'object') continue;
-        markPartnerConnectionHealthy();
-        if (item.k === 'm') {
-          handleIncomingTextMessage(item.x, item.i, item.q);
-        } else if (item.k === 's') {
-          if (isSafeId(item.i)) markMessagesSeenUpTo(item.i);
-        } else if (item.k === 't') {
-          if (item.v) showPartnerTyping();
-          else hidePartnerTyping();
-        } else if (item.k === 'r') {
-          if (SecurityShield.checkIncomingReaction()) applyReaction(item.i, item.e, false);
-        } else if (item.k === 'e') {
-          handlePartnerLeftRematch('অচেনা বন্ধু চ্যাট ছেড়ে চলে গেছেন', 'status-danger');
-        }
+      } finally {
+        inboxPollInFlight = false;
       }
+    }
+
+    function sendCloudRelayHeartbeat(force) {
+      if (!state.chatActive || !state.partner || !state.firebaseUrl || !navigator.onLine) return;
+      if (!isSafeId(state.roomId) || !isSafeId(state.partner.id)) return;
+      const now = Date.now();
+      if (!force && now - (state.lastRelayHbSentAt || 0) < 7500) return;
+      state.lastRelayHbSentAt = now;
+      fbRequest('/r/' + state.roomId + '/in/' + state.partner.id + '/hb', 'PUT', { k: 'hb', ts: now });
     }
 
     function activateCloudRelayFallback(roomId) {
@@ -4050,21 +4140,58 @@
       if (state.partner) state.partner.transport = 'cloud-relay';
       clearInterval(state.cloudRelayPollTimer);
       pollCloudInboxOnce(roomId);
+      sendCloudRelayHeartbeat(true);
       state.cloudRelayPollTimer = setInterval(() => {
         if (!state.chatActive || state.roomId !== roomId || state.p2pConnected) {
           clearInterval(state.cloudRelayPollTimer);
           return;
         }
         pollCloudInboxOnce(roomId);
-      }, 1050);
+      }, 900);
     }
 
     let pendingMatch = null;
+    let matchGeneration = 0;
+    let pollInFlight = false;
     const deadPeerCooldown = Object.create(null);
 
+    // Deterministic room: both peers derive the same id from the sorted peer
+    // ids and the later of the two search-start epochs (both sides can see
+    // both epochs via presence `w`), so crossing/overwritten invites still
+    // land in one room. Length stays within SAFE_ID_RE (<= 48 chars).
+    function deterministicRoomId(peerA, peerB, epochA, epochB) {
+      const pair = [peerA, peerB].sort();
+      const epoch = Math.max(Number(epochA) || 0, Number(epochB) || 0);
+      return 'c_' + pair[0] + '_' + pair[1] + '_' + epoch.toString(36);
+    }
+
+    function updateWaitingHint(freshPeers) {
+      if (!el.waitingHint || state.view !== 'connecting') return;
+      let waitingOthers = 0;
+      Object.values(freshPeers || {}).forEach((p) => {
+        if (p.id !== PEER_ID && p.s === 1) waitingOthers++;
+      });
+      el.waitingHint.textContent = waitingOthers > 0
+        ? ('এই মুহূর্তে ' + toBn(waitingOthers) + ' জন অপেক্ষায় আছেন—সংযোগ তৈরি হচ্ছে...')
+        : 'এই মুহূর্তে অন্য কেউ অপেক্ষায় নেই—নতুন কেউ অনলাইনে এলেই অটোমেটিক কানেক্ট হয়ে যাবে।';
+    }
+
     async function pollCloudPresenceAndMatch() {
+      // Reentrancy guard: the 250ms interval must never overlap async polls,
+      // or a slow poll can overwrite a newer invite / lose its ACK.
+      if (pollInFlight) return;
+      pollInFlight = true;
+      try {
+        await pollCloudPresenceAndMatchInner();
+      } finally {
+        pollInFlight = false;
+      }
+    }
+
+    async function pollCloudPresenceAndMatchInner() {
       if (!state.firebaseUrl || state.tabSuperseded || state.isPresencePaused || !navigator.onLine) return;
-      await pushCloudPresence(false);
+      // Fire-and-forget: presence write must not delay invite/ACK reads.
+      pushCloudPresence(false);
       if (state.view === 'chat' && state.chatActive && state.p2pConnected) return;
 
       const isSearchingNow = state.view === 'connecting';
@@ -4073,25 +4200,39 @@
       if (isSearchingNow && pendingMatch) {
         const pm = pendingMatch;
         const ack = await fbRequest('/r/' + pm.roomId + '/in/' + PEER_ID + '/ack', 'GET');
-        if (state.view !== 'connecting' || !pendingMatch || pendingMatch.roomId !== pm.roomId) return;
+        if (state.view !== 'connecting' || !pendingMatch || pendingMatch.roomId !== pm.roomId || pendingMatch.generation !== pm.generation) return;
         if (ack && typeof ack === 'object' && ack.k === 'ack' && ack.f === pm.targetId) {
           pendingMatch = null;
           fbRequest('/r/' + pm.roomId + '/in/' + PEER_ID + '/ack', 'DELETE');
-          enterChatRoom({ id: pm.targetId, transport: 'p2p', isInitiator: true, locMatch: pm.locMatch }, pm.roomId);
+          // WebRTC initiator is always the smaller peer id, whichever side
+          // sent/accepted the invite, so crossing invites cannot deadlock.
+          enterChatRoom({ id: pm.targetId, transport: 'p2p', isInitiator: PEER_ID < pm.targetId, locMatch: pm.locMatch }, pm.roomId);
           return;
         }
-        // If target didn't ACK within 2.8s, target is stale/busy -> skip it and try next live peer
-        if (Date.now() - pm.startedAt >= 2800) {
+        // If target didn't ACK within 5.5s, give up on this invite and retry.
+        if (Date.now() - pm.startedAt >= 5500) {
           pendingMatch = null;
-          deadPeerCooldown[pm.targetId] = Date.now() + 12000;
-          fbRequest('/i/' + pm.targetId, 'DELETE');
+          matchGeneration++;
+          // Cooldown only when the target's presence was already stale;
+          // a live peer that simply missed the invite is retried at once.
+          if (serverNow() - (pm.targetLastSeenAt || 0) > 12000) {
+            deadPeerCooldown[pm.targetId] = Date.now() + 4000;
+          }
+          // Delete only our own invite, never a newer invite from someone else.
+          (async () => {
+            const cur = await fbRequest('/r/inv/' + pm.targetId, 'GET');
+            if (cur && typeof cur === 'object' && cur.f === PEER_ID && cur.r === pm.roomId
+                && !(pendingMatch && pendingMatch.targetId === pm.targetId && pendingMatch.roomId === pm.roomId)) {
+              fbRequest('/r/inv/' + pm.targetId, 'DELETE');
+            }
+          })();
         } else {
           return;
         }
       }
 
       const [all, inv] = isSearchingNow
-        ? await Promise.all([fbRequest('/p', 'GET'), fbRequest('/i/' + PEER_ID, 'GET')])
+        ? await Promise.all([fbRequest('/p', 'GET'), fbRequest('/r/inv/' + PEER_ID, 'GET')])
         : [await fbRequest('/p', 'GET'), null];
 
       const now = serverNow();
@@ -4099,18 +4240,19 @@
       // Priority 1 (Target): accept any valid incoming invite and send immediate ACK!
       if (isSearchingNow && state.view === 'connecting' && inv && typeof inv === 'object' && isSafeId(inv.r) && isSafeId(inv.f)) {
         const invAge = Math.abs(now - (Number(inv.t) || now));
-        if (invAge < 22000) {
+        if (invAge < 60000) {
           pendingMatch = null;
-          await fbRequest('/i/' + PEER_ID, 'DELETE');
+          matchGeneration++;
+          fbRequest('/r/inv/' + PEER_ID, 'DELETE');
           await fbRequest('/r/' + inv.r + '/in/' + inv.f + '/ack', 'PUT', {
             k: 'ack',
             f: PEER_ID,
             t: { '.sv': 'timestamp' }
           });
-          enterChatRoom({ id: inv.f, transport: 'p2p', isInitiator: false, locMatch: getMutualLocationMatch(inv) }, inv.r);
+          enterChatRoom({ id: inv.f, transport: 'p2p', isInitiator: PEER_ID < inv.f, locMatch: getMutualLocationMatch(inv) }, inv.r);
           return;
         } else {
-          fbRequest('/i/' + PEER_ID, 'DELETE');
+          fbRequest('/r/inv/' + PEER_ID, 'DELETE');
         }
       }
 
@@ -4123,7 +4265,7 @@
         if (!p || typeof p !== 'object') return;
         const age = now - (Number(p.t) || 0);
         // Accurate live presence using Firebase server clock (immune to phone clock skew)
-        if (pid === PEER_ID || (age < 15000 && age > -15000)) {
+        if (pid === PEER_ID || (age < 45000 && age > -15000)) {
           freshPeers[pid] = {
             id: pid,
             g: p.g === 'm' || p.g === 'f' || p.g === 'a' ? p.g : '',
@@ -4134,16 +4276,29 @@
             dl: p.dl === 1 ? 1 : 0,
             t: Number(p.t) || now
           };
-        } else if (pid !== PEER_ID && age > 20000) {
+        } else if (pid !== PEER_ID && age > 60000) {
           fbRequest('/p/' + pid, 'DELETE');
         }
       });
       state.realPeers = freshPeers;
 
       if (state.chatActive && state.partner && freshPeers[state.partner.id]) {
-        markPartnerConnectionHealthy();
+        const pInfo = freshPeers[state.partner.id];
+        const pTs = Number(pInfo.t) || 0;
+        if (pTs > 0) {
+          if (state.partnerLastCloudTs === 0) {
+            // Establish baseline timestamp without falsely claiming recovery from a stale record
+            state.partnerLastCloudTs = pTs;
+          } else if (pTs > state.partnerLastCloudTs) {
+            state.partnerLastCloudTs = pTs;
+            if (pInfo.s === 2) {
+              markPartnerConnectionHealthy();
+            }
+          }
+        }
       }
       updateOnlineCounters(true);
+      updateWaitingHint(freshPeers);
 
       if (state.view === 'connecting' && !pendingMatch) {
         const localNow = Date.now();
@@ -4154,10 +4309,24 @@
         });
         const target = pickBestCandidate(waiting, localNow);
         if (!target) return;
-        if (PEER_ID < target.id) {
-          const roomId = 'c_' + localNow.toString(36) + '_' + secureRandomHex(4);
+        // Smaller id invites immediately; the larger id may also invite if no
+        // invite arrived within 1.2s of searching. The deterministic room id
+        // makes crossing invites converge on the same room.
+        if (PEER_ID < target.id || localNow - state.searchStartedAt >= 1200) {
+          const roomId = deterministicRoomId(PEER_ID, target.id, state.searchStartedAt, target.w);
           const loc = getLocationPayload();
-          const sent = await fbRequest('/i/' + target.id, 'PUT', {
+          // Reserve pendingMatch synchronously, before the async PUT, so no
+          // overlapping poll can pick another target or overwrite this invite.
+          const generation = ++matchGeneration;
+          pendingMatch = {
+            targetId: target.id,
+            roomId: roomId,
+            startedAt: Date.now(),
+            generation: generation,
+            targetLastSeenAt: target.t || 0,
+            locMatch: getMutualLocationMatch(target)
+          };
+          const sent = await fbRequest('/r/inv/' + target.id, 'PUT', {
             f: PEER_ID,
             r: roomId,
             dv: loc.dv,
@@ -4165,13 +4334,17 @@
             dl: loc.dl,
             t: { '.sv': 'timestamp' }
           });
-          if (sent && state.view === 'connecting') {
-            pendingMatch = {
-              targetId: target.id,
-              roomId: roomId,
-              startedAt: Date.now(),
-              locMatch: getMutualLocationMatch(target)
-            };
+          if (!sent && pendingMatch && pendingMatch.generation === generation) {
+            pendingMatch = null;
+          }
+          if (sent && (!pendingMatch || pendingMatch.generation !== generation)
+              && !(pendingMatch && pendingMatch.roomId === roomId)) {
+            // Search was cancelled/superseded while the PUT was in flight:
+            // withdraw our own invite so the target cannot accept a ghost.
+            const cur = await fbRequest('/r/inv/' + target.id, 'GET');
+            if (cur && typeof cur === 'object' && cur.f === PEER_ID && cur.r === roomId) {
+              fbRequest('/r/inv/' + target.id, 'DELETE');
+            }
           }
         }
       }
@@ -4181,7 +4354,7 @@
       clearInterval(state.cloudPollTimer);
       if (!state.firebaseUrl || state.tabSuperseded) return;
       let interval = 3800;
-      if (state.view === 'connecting') interval = 500;
+      if (state.view === 'connecting') interval = 250;
       else if (state.view === 'chat' && state.chatActive && state.p2pConnected) interval = 5000;
       state.cloudPollTimer = setInterval(pollCloudPresenceAndMatch, interval);
     }
@@ -4212,7 +4385,7 @@
       if (state.firebaseUrl) {
         try {
           fetch(state.firebaseUrl + '/p/' + PEER_ID + '.json', { method: 'DELETE', keepalive: true });
-          fetch(state.firebaseUrl + '/i/' + PEER_ID + '.json', { method: 'DELETE', keepalive: true });
+          fetch(state.firebaseUrl + '/r/inv/' + PEER_ID + '.json', { method: 'DELETE', keepalive: true });
         } catch (e) {}
       }
     }
@@ -4230,6 +4403,7 @@
 
     function clearSearchTimers() {
       pendingMatch = null;
+      matchGeneration++;
       clearInterval(state.statusRotateTimer);
       clearTimeout(state.waitingHintTimer);
       clearTimeout(state.partnerTypingClearTimer);
@@ -4294,7 +4468,7 @@
         if (state.view === 'connecting') el.waitingHint.classList.add('visible');
       }, 4200);
 
-      if (state.firebaseUrl) pollCloudPresenceAndMatch();
+      if (state.firebaseUrl) { pushCloudPresence(true); scheduleCloudPoll(); pollCloudPresenceAndMatch(); }
       tryMatchLocalPeers();
     }
 
@@ -4312,7 +4486,11 @@
       };
       state.chatActive = true;
       state.partnerLastSeenAt = Date.now();
+      state.partnerLastCloudTs = 0;
       state.partnerCheckingShown = false;
+      state.wasLocalOffline = false;
+      state.lastRelayHbSentAt = 0;
+      state.pendingOutbox = [];
       state.lastSystemPillText = '';
       clearTransientNetPill(true);
       state.messages = [];
@@ -4775,24 +4953,80 @@
       scrollMessagesToBottom();
     }
 
+    function enqueueOutboxPacket(roomId, partnerId, key, packet) {
+      if (!state.pendingOutbox) state.pendingOutbox = [];
+      if (packet.k !== 'm' && packet.k !== 'r' && packet.k !== 's') return;
+      if (state.pendingOutbox.some((item) => item.roomId === roomId && item.key === key)) return;
+      state.pendingOutbox.push({ roomId: roomId, partnerId: partnerId, key: key, packet: packet, tries: 0 });
+      if (state.pendingOutbox.length > 40) state.pendingOutbox.shift();
+    }
+
+    let outboxFlushInFlight = false;
+    async function flushPendingOutbox() {
+      if (outboxFlushInFlight || !navigator.onLine || !state.chatActive || !state.firebaseUrl) return;
+      if (!state.pendingOutbox || state.pendingOutbox.length === 0) return;
+      outboxFlushInFlight = true;
+      try {
+        const queue = state.pendingOutbox.slice();
+        state.pendingOutbox = [];
+        for (const item of queue) {
+          if (!state.chatActive || state.roomId !== item.roomId) continue;
+          const res = await fbRequest('/r/' + item.roomId + '/in/' + item.partnerId + '/' + item.key, 'PUT', Object.assign({ ts: Date.now() }, item.packet));
+          if (!res && item.tries < 8) {
+            item.tries++;
+            state.pendingOutbox.push(item);
+          }
+        }
+      } finally {
+        outboxFlushInFlight = false;
+      }
+    }
+
+    function sendPacketViaRelay(roomId, partnerId, packet) {
+      if (!state.firebaseUrl || !isSafeId(roomId) || !isSafeId(partnerId)) return;
+      const key = packet.k === 't' ? 'typing' : (isSafeId(packet.i) ? packet.i : ('ev' + Date.now().toString(36) + secureRandomHex(2)));
+      if (!navigator.onLine) {
+        enqueueOutboxPacket(roomId, partnerId, key, packet);
+        return;
+      }
+      fbRequest('/r/' + roomId + '/in/' + partnerId + '/' + key, 'PUT', Object.assign({ ts: Date.now() }, packet)).then((res) => {
+        if (!res && state.chatActive && state.roomId === roomId) {
+          enqueueOutboxPacket(roomId, partnerId, key, packet);
+        }
+      });
+    }
+
     function dispatchPeerPacket(packet) {
       if (!state.partner || state.tabSuperseded) return;
+      const targetRoom = state.roomId;
+      const targetPartnerId = state.partner.id;
+      if (!navigator.onLine) {
+        sendPacketViaRelay(targetRoom, targetPartnerId, packet);
+        return;
+      }
       if (state.p2pConnected && state.dc && state.dc.readyState === 'open') {
-        try { state.dc.send(JSON.stringify(packet)); } catch (e) {}
-        if (packet.k === 'm' && state.firebaseUrl && isSafeId(state.roomId) && isSafeId(state.partner.id)) {
-          const targetRoom = state.roomId;
-          const targetPartnerId = state.partner.id;
+        let p2pOk = false;
+        try {
+          state.dc.send(JSON.stringify(packet));
+          p2pOk = true;
+        } catch (e) {
+          degradeToCloudRelay(targetRoom);
+        }
+        if (!p2pOk) {
+          sendPacketViaRelay(targetRoom, targetPartnerId, packet);
+          return;
+        }
+        if (packet.k === 'm' && state.firebaseUrl && isSafeId(targetRoom) && isSafeId(targetPartnerId)) {
           const msgId = packet.i;
           setTimeout(() => {
             const mObj = state.messages.find((m) => m.id === msgId);
             if (state.chatActive && state.roomId === targetRoom && mObj && !mObj.seen) {
-              fbRequest('/r/' + targetRoom + '/in/' + targetPartnerId + '/' + msgId, 'PUT', Object.assign({ ts: Date.now() }, packet));
+              sendPacketViaRelay(targetRoom, targetPartnerId, packet);
             }
           }, 1800);
         }
-      } else if (state.firebaseUrl && isSafeId(state.roomId) && isSafeId(state.partner.id)) {
-        const key = packet.k === 't' ? 'typing' : (isSafeId(packet.i) ? packet.i : ('ev' + Date.now().toString(36) + secureRandomHex(2)));
-        fbRequest('/r/' + state.roomId + '/in/' + state.partner.id + '/' + key, 'PUT', Object.assign({ ts: Date.now() }, packet));
+      } else {
+        sendPacketViaRelay(targetRoom, targetPartnerId, packet);
       }
     }
 
@@ -5223,17 +5457,37 @@
       });
     });
 
+    let settingsScrollTimer = null;
+    function syncSettingsSheetControls() {
+      el.setMaleBtn.className = 'g-pill-btn' + (state.myGender === 'male' ? ' active-male' : '');
+      el.setFemaleBtn.className = 'g-pill-btn' + (state.myGender === 'female' ? ' active-female' : '');
+      if (el.setAnonBtn) el.setAnonBtn.className = 'g-pill-btn' + (state.myGender === 'anon' ? ' active-anon' : '');
+      if (el.sameDistSwitch) el.sameDistSwitch.classList.toggle('on', !!state.sameDistOnly);
+      if (el.locationPickerPanel) el.locationPickerPanel.classList.toggle('open', !!state.sameDistOnly);
+      if (el.divisionSelect && el.divisionSelect.value !== (state.myDiv || '')) {
+        el.divisionSelect.value = state.myDiv || '';
+      }
+      populateDistrictSelect(state.myDiv, state.myDist);
+    }
+
     function openSettings(focusLocation) {
-      syncSettingsGenderUI();
-      syncLocationUI();
-      el.settingsScrim.classList.add('open');
+      clearTimeout(settingsScrollTimer);
+      syncSettingsSheetControls();
+      document.body.classList.add('modal-open');
+      requestAnimationFrame(() => {
+        el.settingsScrim.classList.add('open');
+      });
       if (focusLocation && el.locationSettingItem) {
-        setTimeout(() => {
-          try { el.locationSettingItem.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (e) {}
-        }, 120);
+        settingsScrollTimer = setTimeout(() => {
+          try { el.locationSettingItem.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); } catch (e) {}
+        }, 300);
       }
     }
-    function closeSettings() { el.settingsScrim.classList.remove('open'); }
+    function closeSettings() {
+      clearTimeout(settingsScrollTimer);
+      el.settingsScrim.classList.remove('open');
+      document.body.classList.remove('modal-open');
+    }
     el.settingsBtn.addEventListener('click', () => openSettings(false));
     el.onlinePillBtn.addEventListener('click', () => openSettings(false));
     el.closeSettingsBtn.addEventListener('click', closeSettings);
@@ -5556,8 +5810,10 @@
       if (state.tabSuperseded) return;
       if (document.visibilityState === 'hidden') {
         clearTimeout(state.hiddenOfflineTimer);
-        // 30s grace in active chat (so switching apps for 10-25s keeps chat alive), 15s in lobby/search
-        const graceMs = state.chatActive ? 30000 : 15000;
+        // Grace before presence pause: chat 30s, searching 120s (same-phone two-browser test:
+        // the background browser must stay matchable), lobby 60s. Hidden timers are throttled
+        // by Android, so a short grace killed the background peer before it could ACK.
+        const graceMs = state.chatActive ? 30000 : (state.view === 'connecting' ? 120000 : 60000);
         state.hiddenOfflineTimer = setTimeout(() => {
           if (document.visibilityState === 'hidden' && !state.tabSuperseded) {
             state.isPresencePaused = true;
@@ -5567,9 +5823,6 @@
             if (state.firebaseUrl) {
               try {
                 fetch(state.firebaseUrl + '/p/' + PEER_ID + '.json', { method: 'DELETE', keepalive: true });
-                if (state.view === 'connecting') {
-                  fetch(state.firebaseUrl + '/i/' + PEER_ID + '.json', { method: 'DELETE', keepalive: true });
-                }
               } catch (e) {}
             }
           }
@@ -5580,9 +5833,13 @@
       state.isPresencePaused = false;
       flushPendingSeenReceipts();
       if (state.firebaseUrl && navigator.onLine) {
-        pushCloudPresence();
+        pushCloudPresence(true);
         pollCloudPresenceAndMatch();
-        if (state.chatActive && state.roomId) pollCloudInboxOnce(state.roomId);
+        if (state.chatActive && state.roomId) {
+          if (!state.p2pConnected) activateCloudRelayFallback(state.roomId);
+          else pollCloudInboxOnce(state.roomId);
+          flushPendingOutbox();
+        }
       }
     }
     document.addEventListener('visibilitychange', onAppResumeForeground);
@@ -5592,7 +5849,20 @@
       if (state.tabSuperseded || !state.chatActive || !state.partner) return;
       if (!navigator.onLine) return;
       if (state.p2pConnected && state.dc && state.dc.readyState === 'open') {
-        try { state.dc.send(JSON.stringify({ k: 'hb' })); } catch (e) {}
+        try {
+          state.dc.send(JSON.stringify({ k: 'hb' }));
+        } catch (e) {
+          degradeToCloudRelay(state.roomId);
+        }
+      } else {
+        // Ensure Cloud Relay polling & heartbeat stay active when P2P is unavailable
+        if (!state.cloudRelayPollTimer && state.roomId) {
+          activateCloudRelayFallback(state.roomId);
+        }
+        sendCloudRelayHeartbeat(false);
+      }
+      if (state.pendingOutbox && state.pendingOutbox.length > 0) {
+        flushPendingOutbox();
       }
       const silentMs = Date.now() - (state.partnerLastSeenAt || Date.now());
       if (silentMs >= 32000) {
@@ -5605,15 +5875,16 @@
           state.partnerCheckingShown = true;
           showTransientNetPill('সঙ্গীর নেটওয়ার্ক কানেক্টিং / সংযোগ যাচাই চলছে...', 'status-connecting');
         }
-        if (state.p2pConnected) {
-          state.p2pConnected = false;
-          scheduleCloudPoll();
+        if (state.p2pConnected || !state.cloudRelayPollTimer) {
+          degradeToCloudRelay(state.roomId);
         }
+        sendCloudRelayHeartbeat(true);
         pollCloudPresenceAndMatch();
       }
     }, 4000);
 
     window.addEventListener('offline', () => {
+      state.wasLocalOffline = true;
       showToast('ইন্টারনেট সংযোগ বিচ্ছিন্ন হয়েছে! পুনরায় সংযোগের অপেক্ষায়...');
       if (state.chatActive) {
         if (el.partnerStatus) el.partnerStatus.textContent = 'নেটওয়ার্ক বিচ্ছিন্ন...';
@@ -5622,6 +5893,8 @@
     });
     window.addEventListener('online', () => {
       if (state.tabSuperseded) return;
+      const cameBackFromOffline = state.wasLocalOffline;
+      state.wasLocalOffline = false;
       showToast('ইন্টারনেট সংযোগ ফিরে এসেছে!');
       state.partnerLastSeenAt = Date.now();
       state.partnerCheckingShown = false;
@@ -5630,7 +5903,7 @@
         clearTransientNetPill();
       }
       if (state.firebaseUrl) {
-        pushCloudPresence();
+        pushCloudPresence(true);
         pollCloudPresenceAndMatch();
         if (state.chatActive && state.roomId) pollCloudInboxOnce(state.roomId);
       }

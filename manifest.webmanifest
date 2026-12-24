@@ -4,8 +4,8 @@
   "description": "লগইন ছাড়াই বাংলাদেশের ৬৪ জেলার অচেনা মানুষের সাথে সরাসরি ফ্রি বাংলা অ্যানোনিমাস চ্যাট (Two Strangers BD / Ochena Adda)।",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#FAF9F6",
-  "theme_color": "#324EC4",
+  "background_color": "#FFFFFF",
+  "theme_color": "#3B5BDB",
   "lang": "bn-BD",
   "icons": [
     {
