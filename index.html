@@ -3753,15 +3753,22 @@
       }
     }
 
+    let serverClockOffset = 0;
+    let lastPresencePushAt = 0;
+    function serverNow() {
+      return Date.now() + serverClockOffset;
+    }
+
     const fbWriteTimestamps = [];
     async function fbRequest(path, method, body) {
       if (!state.firebaseUrl) return null;
       if (typeof path !== 'string' || !path.startsWith('/') || path.includes('..') || path.includes('?') || path.includes('#')) return null;
       const m = (method || 'GET').toUpperCase();
-      if (m !== 'GET') {
+      const isCriticalSignal = path.startsWith('/i/') || path.startsWith('/r/');
+      if (m !== 'GET' && !isCriticalSignal) {
         const now = Date.now();
         while (fbWriteTimestamps.length && now - fbWriteTimestamps[0] > 15000) fbWriteTimestamps.shift();
-        if (fbWriteTimestamps.length >= 45) return null;
+        if (fbWriteTimestamps.length >= 120) return null;
         fbWriteTimestamps.push(now);
       }
       try {
@@ -3778,18 +3785,24 @@
       }
     }
 
-    async function pushCloudPresence() {
+    async function pushCloudPresence(force) {
       if (!state.firebaseUrl || state.tabSuperseded || state.isPresencePaused || !navigator.onLine) return;
+      const nowLocal = Date.now();
+      if (force === false && nowLocal - lastPresencePushAt < 2800) return;
+      lastPresencePushAt = nowLocal;
       const loc = getLocationPayload();
-      await fbRequest('/p/' + PEER_ID, 'PUT', {
+      const resp = await fbRequest('/p/' + PEER_ID, 'PUT', {
         g: genderShort(state.myGender),
         s: getMyStatusCode(),
         w: state.view === 'connecting' ? state.searchStartedAt : 0,
         dv: loc.dv,
         ds: loc.ds,
         dl: loc.dl,
-        t: Date.now()
+        t: { '.sv': 'timestamp' }
       });
+      if (resp && typeof resp.t === 'number') {
+        serverClockOffset = resp.t - Date.now();
+      }
     }
 
     function closeWebRTC() {
@@ -3988,24 +4001,39 @@
 
     async function pollCloudPresenceAndMatch() {
       if (!state.firebaseUrl || state.tabSuperseded || state.isPresencePaused || !navigator.onLine) return;
-      await pushCloudPresence();
+      await pushCloudPresence(false);
       if (state.view === 'chat' && state.chatActive && state.p2pConnected) return;
 
       const isSearchingNow = state.view === 'connecting';
       const [all, inv] = isSearchingNow
         ? await Promise.all([fbRequest('/p', 'GET'), fbRequest('/i/' + PEER_ID, 'GET')])
         : [await fbRequest('/p', 'GET'), null];
+
+      const now = serverNow();
+
+      // Priority 1: accept any valid incoming invite immediately (even if /p list is delayed)
+      if (isSearchingNow && state.view === 'connecting' && inv && typeof inv === 'object' && isSafeId(inv.r) && isSafeId(inv.f) && !state.blockedPeerIds.has(inv.f)) {
+        const invAge = Math.abs(now - (Number(inv.t) || now));
+        if (invAge < 22000) {
+          await fbRequest('/i/' + PEER_ID, 'DELETE');
+          fbRequest('/r/' + inv.r + '/in/' + inv.f + '/ack', 'PUT', { k: 'hb', ts: now });
+          enterChatRoom({ id: inv.f, transport: 'p2p', isInitiator: false, locMatch: getMutualLocationMatch(inv) }, inv.r);
+          return;
+        } else {
+          fbRequest('/i/' + PEER_ID, 'DELETE');
+        }
+      }
+
       if (!all || typeof all !== 'object') return;
 
-      const now = Date.now();
       const freshPeers = Object.create(null);
       Object.keys(all).forEach((pid) => {
         if (!isSafeId(pid)) return;
         const p = all[pid];
         if (!p || typeof p !== 'object') return;
         const age = now - (Number(p.t) || 0);
-        // Accurate live presence: active within 12s, prune closed/stale peers > 15s
-        if (pid === PEER_ID || age < 12000) {
+        // Accurate live presence using Firebase server clock (immune to phone clock skew)
+        if (pid === PEER_ID || (age < 15000 && age > -15000)) {
           freshPeers[pid] = {
             id: pid,
             g: p.g === 'm' || p.g === 'f' || p.g === 'a' ? p.g : '',
@@ -4016,7 +4044,7 @@
             dl: p.dl === 1 ? 1 : 0,
             t: Number(p.t) || now
           };
-        } else if (pid !== PEER_ID && age > 15000) {
+        } else if (pid !== PEER_ID && age > 20000) {
           fbRequest('/p/' + pid, 'DELETE');
         }
       });
@@ -4028,16 +4056,11 @@
       updateOnlineCounters(true);
 
       if (state.view === 'connecting') {
-        if (inv && typeof inv === 'object' && isSafeId(inv.r) && isSafeId(inv.f) && !state.blockedPeerIds.has(inv.f) && now - (Number(inv.t) || 0) < 10000) {
-          await fbRequest('/i/' + PEER_ID, 'DELETE');
-          enterChatRoom({ id: inv.f, transport: 'p2p', isInitiator: false, locMatch: getMutualLocationMatch(inv) }, inv.r);
-          return;
-        }
         const waiting = Object.values(freshPeers).filter((p) => p.id !== PEER_ID && p.s === 1 && p.g);
-        const target = pickBestCandidate(waiting, now);
+        const target = pickBestCandidate(waiting, Date.now());
         if (!target) return;
         if (PEER_ID < target.id) {
-          const roomId = 'c_' + now.toString(36) + '_' + secureRandomHex(4);
+          const roomId = 'c_' + Date.now().toString(36) + '_' + secureRandomHex(4);
           const loc = getLocationPayload();
           await fbRequest('/i/' + target.id, 'PUT', {
             f: PEER_ID,
@@ -4045,7 +4068,7 @@
             dv: loc.dv,
             ds: loc.ds,
             dl: loc.dl,
-            t: now
+            t: { '.sv': 'timestamp' }
           });
           enterChatRoom({ id: target.id, transport: 'p2p', isInitiator: true, locMatch: getMutualLocationMatch(target) }, roomId);
         }
@@ -4056,7 +4079,7 @@
       clearInterval(state.cloudPollTimer);
       if (!state.firebaseUrl || state.tabSuperseded) return;
       let interval = 3800;
-      if (state.view === 'connecting') interval = 480;
+      if (state.view === 'connecting') interval = 650;
       else if (state.view === 'chat' && state.chatActive && state.p2pConnected) interval = 5000;
       state.cloudPollTimer = setInterval(pollCloudPresenceAndMatch, interval);
     }
