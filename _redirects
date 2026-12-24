@@ -1,13 +1,1 @@
-/index.html / 301!
-/google2a1fa80b61b05325.html /google2a1fa80b61b05325.html 200
-/sitemap.xml /sitemap.xml 200
-/robots.txt /robots.txt 200
-/manifest.webmanifest /manifest.webmanifest 200
-/og-cover.png /og-cover.png 200
-/favicon.ico /favicon.ico 200
-/favicon.svg /favicon.svg 200
-/favicon-48x48.png /favicon-48x48.png 200
-/favicon-96x96.png /favicon-96x96.png 200
-/apple-touch-icon.png /apple-touch-icon.png 200
-/icon-192x192.png /icon-192x192.png 200
-/icon-512x512.png /icon-512x512.png 200
+# Cloudflare Workers / Pages automatically serves static files and canonical root URLs.
